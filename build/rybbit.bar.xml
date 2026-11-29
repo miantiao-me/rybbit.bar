@@ -1,0 +1,54 @@
+<bar protocol-version="0" min-app-version="0.3.0"
+     widget="true"
+     notch="true"
+     category="analytics"
+     version="1.3.0"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjMuMzMgMjYzLjMzIj4KICAKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLCA0NC45KSI+CiAgICA8Zz4KICAgICAgPHBvbHlnb24gZmlsbD0iY3VycmVudENvbG9yIiBwb2ludHM9IjE4MS4yOCAxNzEuMiAyMjcuMjEgMTIzLjk2IDI2MS4xNSAxNzEuMiAxODEuMjggMTcxLjIiLz4KICAgICAgPHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjYxLjE1LDg5LjA1TDIwNi42NCwyLjMzbC0zMy4yMiwxNy43NS0zNC42MS03LjRjMi44OCw1LjU2LDQuNTYsMTIuMTEsNC41NiwxOS4xNSwwLDIwLjAzLTEzLjQ2LDM2LjI2LTMwLjA2LDM2LjI2LTEzLjY2LDAtMjUuMTctMTEtMjguODMtMjYuMDZsLTM5LjkyLDcxLjQ2TDIuMTgsOTQuMTlsMjIuNjYsNzcuMDFoNTUuODFsMjIuMjgtNTQuMDF2NTQuMDFoNjQuNjZsLTQ5Ljk1LTgyLjE1aDE0My41MVoiLz4KICAgIDwvZz4KICAgIDxlbGxpcHNlIGZpbGw9ImN1cnJlbnRDb2xvciIgY3g9IjEwNS45NCIgY3k9IjI4LjYyIiByeD0iMTIuOSIgcnk9IjE4Ljg4Ii8+CiAgPC9nPgo8L3N2Zz4="
+     description="Monitor website traffic with Rybbit Analytics."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/rybbit.bar"
+     id="rybbit"
+     title="Rybbit"
+     refresh="5m"
+     material="glass">
+
+  <locale lang="zh-Hans" description="使用 Rybbit Analytics 监控网站流量。" />
+  <locale lang="zh-Hant" description="使用 Rybbit Analytics 監控網站流量。" />
+  <locale lang="ja" description="Rybbit Analytics でウェブサイトのトラフィックを監視します。" />
+  <locale lang="ko" description="Rybbit Analytics로 웹사이트 트래픽을 모니터링합니다." />
+
+  <permissions>
+    <network origin="{{ inputs.baseURL }}" />
+    <network origin="https://app.rybbit.io" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="baseURL" type="string" label="API Endpoint"
+           default="https://app.rybbit.io" required="true"
+           help="Rybbit Cloud: `https://app.rybbit.io`. Self-hosted: your instance origin. `/api` is appended automatically.">
+      <locale lang="zh-Hans" label="API 端点" help="Rybbit Cloud：`https://app.rybbit.io`。自托管：实例的源地址。会自动追加 `/api`。" />
+      <locale lang="zh-Hant" label="API 端點" help="Rybbit Cloud：`https://app.rybbit.io`。自行架設：執行個體的來源網址。會自動附加 `/api`。" />
+      <locale lang="ja" label="API エンドポイント" help="Rybbit Cloud：`https://app.rybbit.io`。セルフホスト：インスタンスのオリジン。`/api` は自動的に付加されます。" />
+      <locale lang="ko" label="API 엔드포인트" help="Rybbit Cloud: `https://app.rybbit.io`. 자체 호스팅: 인스턴스의 오리진. `/api`가 자동으로 추가됩니다." />
+    </input>
+    <input name="apiKey" type="secret" label="Personal API Key" required="true"
+           help="Create a personal API key in Rybbit settings to automatically load websites you can access. Requires analytics:read permission.">
+      <locale lang="zh-Hans" label="个人 API 密钥" help="在 Rybbit 设置中创建个人 API 密钥，以自动加载你有权访问的网站。需要 analytics:read 权限。" />
+      <locale lang="zh-Hant" label="個人 API 金鑰" help="在 Rybbit 設定中建立個人 API 金鑰，以自動載入你有權存取的網站。需要 analytics:read 權限。" />
+      <locale lang="ja" label="個人 API キー" help="Rybbit の設定で個人 API キーを作成すると、アクセス可能なウェブサイトが自動的に読み込まれます。analytics:read 権限が必要です。" />
+      <locale lang="ko" label="개인 API 키" help="Rybbit 설정에서 개인 API 키를 만들면 접근 가능한 웹사이트를 자동으로 불러옵니다. analytics:read 권한이 필요합니다." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires a Rybbit personal API key with analytics:read permission. Generate a personal API key in your Rybbit user settings and paste it into the Personal API key field. For self-hosted instances, set API endpoint to your instance origin.]]>
+    <locale lang="zh-Hans"><![CDATA[需要具有 analytics:read 权限的 Rybbit 个人 API 密钥。请在 Rybbit 用户设置中生成个人 API 密钥，并粘贴到“个人 API 密钥”字段中。自托管实例请将“API 端点”设为你的实例源地址。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要具有 analytics:read 權限的 Rybbit 個人 API 金鑰。請在 Rybbit 使用者設定中產生個人 API 金鑰，並貼到「個人 API 金鑰」欄位中。自行架設的執行個體請將「API 端點」設為你的執行個體來源網址。]]></locale>
+    <locale lang="ja"><![CDATA[analytics:read 権限を持つ Rybbit の個人 API キーが必要です。Rybbit のユーザー設定で個人 API キーを生成し、「個人 API キー」欄に貼り付けてください。セルフホストの場合は、「API エンドポイント」にインスタンスのオリジンを設定してください。]]></locale>
+    <locale lang="ko"><![CDATA[analytics:read 권한이 있는 Rybbit 개인 API 키가 필요합니다. Rybbit 사용자 설정에서 개인 API 키를 생성해 "개인 API 키" 필드에 붙여넣으세요. 자체 호스팅 인스턴스는 "API 엔드포인트"에 인스턴스 오리진을 입력하세요.]]></locale>
+  </docs>
+
+  <script apis="app localStorage shell notification"><![CDATA[
+__WORKER__
+]]></script>
+</bar>

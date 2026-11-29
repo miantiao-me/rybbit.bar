@@ -1,0 +1,2734 @@
+<bar protocol-version="0" min-app-version="0.3.0"
+     widget="true"
+     notch="true"
+     category="analytics"
+     version="1.3.0"
+     icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjMuMzMgMjYzLjMzIj4KICAKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLCA0NC45KSI+CiAgICA8Zz4KICAgICAgPHBvbHlnb24gZmlsbD0iY3VycmVudENvbG9yIiBwb2ludHM9IjE4MS4yOCAxNzEuMiAyMjcuMjEgMTIzLjk2IDI2MS4xNSAxNzEuMiAxODEuMjggMTcxLjIiLz4KICAgICAgPHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjYxLjE1LDg5LjA1TDIwNi42NCwyLjMzbC0zMy4yMiwxNy43NS0zNC42MS03LjRjMi44OCw1LjU2LDQuNTYsMTIuMTEsNC41NiwxOS4xNSwwLDIwLjAzLTEzLjQ2LDM2LjI2LTMwLjA2LDM2LjI2LTEzLjY2LDAtMjUuMTctMTEtMjguODMtMjYuMDZsLTM5LjkyLDcxLjQ2TDIuMTgsOTQuMTlsMjIuNjYsNzcuMDFoNTUuODFsMjIuMjgtNTQuMDF2NTQuMDFoNjQuNjZsLTQ5Ljk1LTgyLjE1aDE0My41MVoiLz4KICAgIDwvZz4KICAgIDxlbGxpcHNlIGZpbGw9ImN1cnJlbnRDb2xvciIgY3g9IjEwNS45NCIgY3k9IjI4LjYyIiByeD0iMTIuOSIgcnk9IjE4Ljg4Ii8+CiAgPC9nPgo8L3N2Zz4="
+     description="Monitor website traffic with Rybbit Analytics."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/rybbit.bar"
+     id="rybbit"
+     title="Rybbit"
+     refresh="5m"
+     material="glass">
+
+  <locale lang="zh-Hans" description="使用 Rybbit Analytics 监控网站流量。" />
+  <locale lang="zh-Hant" description="使用 Rybbit Analytics 監控網站流量。" />
+  <locale lang="ja" description="Rybbit Analytics でウェブサイトのトラフィックを監視します。" />
+  <locale lang="ko" description="Rybbit Analytics로 웹사이트 트래픽을 모니터링합니다." />
+
+  <permissions>
+    <network origin="{{ inputs.baseURL }}" />
+    <network origin="https://app.rybbit.io" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="baseURL" type="string" label="API Endpoint"
+           default="https://app.rybbit.io" required="true"
+           help="Rybbit Cloud: `https://app.rybbit.io`. Self-hosted: your instance origin. `/api` is appended automatically.">
+      <locale lang="zh-Hans" label="API 端点" help="Rybbit Cloud：`https://app.rybbit.io`。自托管：实例的源地址。会自动追加 `/api`。" />
+      <locale lang="zh-Hant" label="API 端點" help="Rybbit Cloud：`https://app.rybbit.io`。自行架設：執行個體的來源網址。會自動附加 `/api`。" />
+      <locale lang="ja" label="API エンドポイント" help="Rybbit Cloud：`https://app.rybbit.io`。セルフホスト：インスタンスのオリジン。`/api` は自動的に付加されます。" />
+      <locale lang="ko" label="API 엔드포인트" help="Rybbit Cloud: `https://app.rybbit.io`. 자체 호스팅: 인스턴스의 오리진. `/api`가 자동으로 추가됩니다." />
+    </input>
+    <input name="apiKey" type="secret" label="Personal API Key" required="true"
+           help="Create a personal API key in Rybbit settings to automatically load websites you can access. Requires analytics:read permission.">
+      <locale lang="zh-Hans" label="个人 API 密钥" help="在 Rybbit 设置中创建个人 API 密钥，以自动加载你有权访问的网站。需要 analytics:read 权限。" />
+      <locale lang="zh-Hant" label="個人 API 金鑰" help="在 Rybbit 設定中建立個人 API 金鑰，以自動載入你有權存取的網站。需要 analytics:read 權限。" />
+      <locale lang="ja" label="個人 API キー" help="Rybbit の設定で個人 API キーを作成すると、アクセス可能なウェブサイトが自動的に読み込まれます。analytics:read 権限が必要です。" />
+      <locale lang="ko" label="개인 API 키" help="Rybbit 설정에서 개인 API 키를 만들면 접근 가능한 웹사이트를 자동으로 불러옵니다. analytics:read 권한이 필요합니다." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires a Rybbit personal API key with analytics:read permission. Generate a personal API key in your Rybbit user settings and paste it into the Personal API key field. For self-hosted instances, set API endpoint to your instance origin.]]>
+    <locale lang="zh-Hans"><![CDATA[需要具有 analytics:read 权限的 Rybbit 个人 API 密钥。请在 Rybbit 用户设置中生成个人 API 密钥，并粘贴到“个人 API 密钥”字段中。自托管实例请将“API 端点”设为你的实例源地址。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要具有 analytics:read 權限的 Rybbit 個人 API 金鑰。請在 Rybbit 使用者設定中產生個人 API 金鑰，並貼到「個人 API 金鑰」欄位中。自行架設的執行個體請將「API 端點」設為你的執行個體來源網址。]]></locale>
+    <locale lang="ja"><![CDATA[analytics:read 権限を持つ Rybbit の個人 API キーが必要です。Rybbit のユーザー設定で個人 API キーを生成し、「個人 API キー」欄に貼り付けてください。セルフホストの場合は、「API エンドポイント」にインスタンスのオリジンを設定してください。]]></locale>
+    <locale lang="ko"><![CDATA[analytics:read 권한이 있는 Rybbit 개인 API 키가 필요합니다. Rybbit 사용자 설정에서 개인 API 키를 생성해 "개인 API 키" 필드에 붙여넣으세요. 자체 호스팅 인스턴스는 "API 엔드포인트"에 인스턴스 오리진을 입력하세요.]]></locale>
+  </docs>
+
+  <script apis="app localStorage shell notification"><![CDATA[
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
+import undom from "https://esm.sh/undom@0.4.0";
+// src/i18n.ts
+var STRINGS = {
+	"zh-Hans": {
+		"Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
+		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "访问被拒绝。请检查个人 API 密钥的项目权限和 analytics:read 权限。",
+		"Add a website in Rybbit, and it shows up here.": "在 Rybbit 中添加网站后会显示在这里。",
+		"Bounce rate": "跳出率",
+		"Choose the websites to show in Settings.": "请在设置中选择要显示的网站。",
+		"Connect to Rybbit": "连接 Rybbit",
+		"Could not reach the server.": "无法连接服务器。",
+		"Couldn't load statistics. Open the dashboard to retry.": "无法加载统计数据，请打开看板重试。",
+		"Couldn't load your websites": "无法加载你的网站",
+		Countries: "国家/地区",
+		Direct: "直接访问",
+		"Drag websites to put them in your order": "拖动网站以按你的顺序排列",
+		"Drag websites to put them in your order, here or in the list.": "在这里或列表中拖动网站，即可按你的顺序排列。",
+		"Enter a non-negative whole number.": "请输入非负整数。",
+		"Every website is hidden": "所有网站都已隐藏",
+		"Invalid live count": "实时人数无效",
+		"Live visitor alerts": "实时访客提醒",
+		"Loading Rybbit…": "正在加载 Rybbit…",
+		"Loading websites…": "正在加载网站…",
+		"Most Visitors First": "访客最多的在前",
+		"Most visitors first": "访客最多的在前",
+		"No websites to show. Open the dashboard to choose websites.": "没有可显示的网站，请打开看板选择网站。",
+		"No websites yet": "还没有网站",
+		"Nothing found at this endpoint.": "此端点下没有找到内容。",
+		"Nothing in this range": "此时间范围内没有数据",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可见网站的实时总人数超过阈值时通知一次；回落到阈值或以下后，下次超过时再次通知。",
+		"Notify when live visitors exceed the threshold": "实时访客超过阈值时通知",
+		"Open Rybbit": "打开 Rybbit",
+		"Open Rybbit to configure your websites.": "打开 Rybbit 看板以配置网站。",
+		"Open in Rybbit": "在 Rybbit 中打开",
+		Order: "排序",
+		Pages: "页面",
+		Range: "时间范围",
+		Referrers: "引荐来源",
+		Refresh: "刷新",
+		Save: "保存",
+		Sessions: "会话",
+		"Set the API endpoint and a personal API key in this dashboard's inputs.": "请在此看板的输入项中设置 API 端点和个人 API 密钥。",
+		Settings: "设置",
+		"Show {name}": "显示 {name}",
+		"The API key was rejected.": "API 密钥被拒绝。",
+		"The request timed out.": "请求超时。",
+		"The server answered {status}.": "服务器返回 {status}。",
+		"The server's answer isn't valid Rybbit JSON.": "服务器返回的不是有效的 Rybbit JSON。",
+		"Too many requests. Try again in a minute.": "请求过多，请一分钟后重试。",
+		"Try again": "重试",
+		Unknown: "未知",
+		Views: "浏览量",
+		"Views per visit": "每次访问浏览量",
+		"Visit duration": "访问时长",
+		"Visitor threshold": "访客阈值",
+		Visitors: "访客",
+		"Visitors and views by day": "按天统计的访客和浏览量",
+		"Visitors and views by hour": "按小时统计的访客和浏览量",
+		"Visitors · sum": "访客 · 合计",
+		"Visitors · {range}": "访客 · {range}",
+		Visits: "访问",
+		Websites: "网站",
+		"Your Order": "你的顺序",
+		"Your order": "你的顺序",
+		"by visitors": "按访客数",
+		"down {p}": "下降 {p}",
+		"in your order": "按你的顺序",
+		new: "新增",
+		"previous 24 hours": "过去 24 小时",
+		"previous 30 days": "过去 30 天",
+		"previous 7 days": "过去 7 天",
+		"previous 90 days": "过去 90 天",
+		"up {p}": "上升 {p}",
+		views: "次浏览",
+		"{n} online": "{n} 人在线",
+		"{n} visitor in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
+		"{n} visitor online": "{n} 位访客在线",
+		"{n} visitors in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
+		"{n} visitors online": "{n} 位访客在线",
+		"{n} websites": "{n} 个网站"
+	},
+	"zh-Hant": {
+		"Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
+		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "存取遭拒。請檢查個人 API 金鑰的專案權限和 analytics:read 權限。",
+		"Add a website in Rybbit, and it shows up here.": "在 Rybbit 中新增網站後會顯示在這裡。",
+		"Bounce rate": "跳出率",
+		"Choose the websites to show in Settings.": "請在設定中選擇要顯示的網站。",
+		"Connect to Rybbit": "連接 Rybbit",
+		"Could not reach the server.": "無法連線至伺服器。",
+		"Couldn't load statistics. Open the dashboard to retry.": "無法載入統計資料，請開啟看板重試。",
+		"Couldn't load your websites": "無法載入你的網站",
+		Countries: "國家/地區",
+		Direct: "直接造訪",
+		"Drag websites to put them in your order": "拖曳網站以按你的順序排列",
+		"Drag websites to put them in your order, here or in the list.": "在這裡或列表中拖曳網站，即可按你的順序排列。",
+		"Enter a non-negative whole number.": "請輸入非負整數。",
+		"Every website is hidden": "所有網站都已隱藏",
+		"Invalid live count": "即時人數無效",
+		"Live visitor alerts": "即時訪客提醒",
+		"Loading Rybbit…": "正在載入 Rybbit…",
+		"Loading websites…": "正在載入網站…",
+		"Most Visitors First": "訪客最多的在前",
+		"Most visitors first": "訪客最多的在前",
+		"No websites to show. Open the dashboard to choose websites.": "沒有可顯示的網站，請開啟看板選擇網站。",
+		"No websites yet": "還沒有網站",
+		"Nothing found at this endpoint.": "此端點下找不到內容。",
+		"Nothing in this range": "此時間範圍內沒有資料",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可見網站的即時總人數超過門檻時通知一次；回落到門檻或以下後，下次超過時再次通知。",
+		"Notify when live visitors exceed the threshold": "即時訪客超過門檻時通知",
+		"Open Rybbit": "開啟 Rybbit",
+		"Open Rybbit to configure your websites.": "開啟 Rybbit 看板以設定網站。",
+		"Open in Rybbit": "在 Rybbit 中開啟",
+		Order: "排序",
+		Pages: "頁面",
+		Range: "時間範圍",
+		Referrers: "參照來源",
+		Refresh: "重新整理",
+		Save: "儲存",
+		Sessions: "工作階段",
+		"Set the API endpoint and a personal API key in this dashboard's inputs.": "請在此看板的輸入項中設定 API 端點和個人 API 金鑰。",
+		Settings: "設定",
+		"Show {name}": "顯示 {name}",
+		"The API key was rejected.": "API 金鑰遭拒。",
+		"The request timed out.": "請求逾時。",
+		"The server answered {status}.": "伺服器回傳 {status}。",
+		"The server's answer isn't valid Rybbit JSON.": "伺服器回傳的不是有效的 Rybbit JSON。",
+		"Too many requests. Try again in a minute.": "請求過多，請一分鐘後再試。",
+		"Try again": "重試",
+		Unknown: "未知",
+		Views: "瀏覽量",
+		"Views per visit": "每次造訪瀏覽量",
+		"Visit duration": "造訪時間",
+		"Visitor threshold": "訪客門檻",
+		Visitors: "訪客",
+		"Visitors and views by day": "按天統計的訪客與瀏覽量",
+		"Visitors and views by hour": "按小時統計的訪客與瀏覽量",
+		"Visitors · sum": "訪客 · 合計",
+		"Visitors · {range}": "訪客 · {range}",
+		Visits: "造訪",
+		Websites: "網站",
+		"Your Order": "你的順序",
+		"Your order": "你的順序",
+		"by visitors": "按訪客數",
+		"down {p}": "下降 {p}",
+		"in your order": "按你的順序",
+		new: "新增",
+		"previous 24 hours": "過去 24 小時",
+		"previous 30 days": "過去 30 天",
+		"previous 7 days": "過去 7 天",
+		"previous 90 days": "過去 90 天",
+		"up {p}": "上升 {p}",
+		views: "次瀏覽",
+		"{n} online": "{n} 人在線",
+		"{n} visitor in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
+		"{n} visitor online": "{n} 位訪客在線",
+		"{n} visitors in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
+		"{n} visitors online": "{n} 位訪客在線",
+		"{n} websites": "{n} 個網站"
+	},
+	ja: {
+		"Above {threshold} across {n} visible websites.": "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
+		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "アクセスが拒否されました。個人 API キーの権限と analytics:read アクセスを確認してください。",
+		"Add a website in Rybbit, and it shows up here.": "Rybbit でウェブサイトを追加すると、ここに表示されます。",
+		"Bounce rate": "直帰率",
+		"Choose the websites to show in Settings.": "設定で表示するウェブサイトを選んでください。",
+		"Connect to Rybbit": "Rybbit に接続",
+		"Could not reach the server.": "サーバーに接続できません。",
+		"Couldn't load statistics. Open the dashboard to retry.": "統計を読み込めません。ダッシュボードを開いて再試行してください。",
+		"Couldn't load your websites": "ウェブサイトを読み込めません",
+		Countries: "国/地域",
+		Direct: "直接",
+		"Drag websites to put them in your order": "ウェブサイトをドラッグして並べ替え",
+		"Drag websites to put them in your order, here or in the list.": "ここまたはリストでウェブサイトをドラッグして並べ替えます。",
+		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
+		"Every website is hidden": "すべてのウェブサイトが非表示です",
+		"Invalid live count": "リアルタイムの人数が無効です",
+		"Live visitor alerts": "リアルタイム訪問者の通知",
+		"Loading Rybbit…": "Rybbit を読み込み中…",
+		"Loading websites…": "ウェブサイトを読み込み中…",
+		"Most Visitors First": "訪問者の多い順",
+		"Most visitors first": "訪問者の多い順",
+		"No websites to show. Open the dashboard to choose websites.": "表示するウェブサイトがありません。ダッシュボードを開いて選んでください。",
+		"No websites yet": "ウェブサイトはまだありません",
+		"Nothing found at this endpoint.": "このエンドポイントには何も見つかりません。",
+		"Nothing in this range": "この期間にはデータがありません",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "表示中のウェブサイトのリアルタイム合計がしきい値を超えたら一度通知します。しきい値以下に戻った後、再び超えたときにもう一度通知します。",
+		"Notify when live visitors exceed the threshold": "リアルタイム訪問者がしきい値を超えたら通知",
+		"Open Rybbit": "Rybbit を開く",
+		"Open Rybbit to configure your websites.": "Rybbit を開いてウェブサイトを設定してください。",
+		"Open in Rybbit": "Rybbit で開く",
+		Order: "並び順",
+		Pages: "ページ",
+		Range: "期間",
+		Referrers: "参照元",
+		Refresh: "更新",
+		Save: "保存",
+		Sessions: "セッション",
+		"Set the API endpoint and a personal API key in this dashboard's inputs.": "このダッシュボードの入力項目に API エンドポイントと個人 API キーを設定してください。",
+		Settings: "設定",
+		"Show {name}": "{name} を表示",
+		"The API key was rejected.": "API キーが拒否されました。",
+		"The request timed out.": "リクエストがタイムアウトしました。",
+		"The server answered {status}.": "サーバーが {status} を返しました。",
+		"The server's answer isn't valid Rybbit JSON.": "サーバーの応答が有効な Rybbit JSON ではありません。",
+		"Too many requests. Try again in a minute.": "リクエストが多すぎます。1 分後に再試行してください。",
+		"Try again": "再試行",
+		Unknown: "不明",
+		Views: "表示回数",
+		"Views per visit": "訪問あたりの表示回数",
+		"Visit duration": "滞在時間",
+		"Visitor threshold": "訪問者のしきい値",
+		Visitors: "訪問者",
+		"Visitors and views by day": "日別の訪問者と表示回数",
+		"Visitors and views by hour": "時間別の訪問者と表示回数",
+		"Visitors · sum": "訪問者 · 合計",
+		"Visitors · {range}": "訪問者 · {range}",
+		Visits: "訪問",
+		Websites: "ウェブサイト",
+		"Your Order": "自分の順序",
+		"Your order": "自分の順序",
+		"by visitors": "訪問者順",
+		"down {p}": "{p} 減少",
+		"in your order": "自分の順序",
+		new: "新規",
+		"previous 24 hours": "過去 24 時間",
+		"previous 30 days": "過去 30 日間",
+		"previous 7 days": "過去 7 日間",
+		"previous 90 days": "過去 90 日間",
+		"up {p}": "{p} 増加",
+		views: "回表示",
+		"{n} online": "{n} 人がオンライン",
+		"{n} visitor in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
+		"{n} visitor online": "{n} 人の訪問者がオンライン",
+		"{n} visitors in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
+		"{n} visitors online": "{n} 人の訪問者がオンライン",
+		"{n} websites": "{n} 件のウェブサイト"
+	},
+	ko: {
+		"Above {threshold} across {n} visible websites.": "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
+		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "접근이 거부되었습니다. 개인 API 키의 권한과 analytics:read 접근을 확인하세요.",
+		"Add a website in Rybbit, and it shows up here.": "Rybbit에서 웹사이트를 추가하면 여기에 표시됩니다.",
+		"Bounce rate": "이탈률",
+		"Choose the websites to show in Settings.": "설정에서 표시할 웹사이트를 선택하세요.",
+		"Connect to Rybbit": "Rybbit 연결",
+		"Could not reach the server.": "서버에 연결할 수 없습니다.",
+		"Couldn't load statistics. Open the dashboard to retry.": "통계를 불러올 수 없습니다. 대시보드를 열어 다시 시도하세요.",
+		"Couldn't load your websites": "웹사이트를 불러올 수 없습니다",
+		Countries: "국가/지역",
+		Direct: "직접",
+		"Drag websites to put them in your order": "웹사이트를 끌어 순서를 정하세요",
+		"Drag websites to put them in your order, here or in the list.": "여기나 목록에서 웹사이트를 끌어 순서를 정하세요.",
+		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
+		"Every website is hidden": "모든 웹사이트가 숨겨져 있습니다",
+		"Invalid live count": "실시간 인원이 올바르지 않습니다",
+		"Live visitor alerts": "실시간 방문자 알림",
+		"Loading Rybbit…": "Rybbit을 불러오는 중…",
+		"Loading websites…": "웹사이트를 불러오는 중…",
+		"Most Visitors First": "방문자 많은 순",
+		"Most visitors first": "방문자 많은 순",
+		"No websites to show. Open the dashboard to choose websites.": "표시할 웹사이트가 없습니다. 대시보드를 열어 웹사이트를 선택하세요.",
+		"No websites yet": "아직 웹사이트가 없습니다",
+		"Nothing found at this endpoint.": "이 엔드포인트에서 아무것도 찾을 수 없습니다.",
+		"Nothing in this range": "이 기간에는 데이터가 없습니다",
+		Notifications: "알림",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "표시된 웹사이트의 실시간 합계가 기준을 넘으면 한 번 알립니다. 기준 이하로 내려간 뒤 다시 넘으면 다시 알립니다.",
+		"Notify when live visitors exceed the threshold": "실시간 방문자가 기준을 넘으면 알림",
+		"Open Rybbit": "Rybbit 열기",
+		"Open Rybbit to configure your websites.": "Rybbit을 열어 웹사이트를 설정하세요.",
+		"Open in Rybbit": "Rybbit에서 열기",
+		Order: "순서",
+		Pages: "페이지",
+		Range: "기간",
+		Referrers: "리퍼러",
+		Refresh: "새로 고침",
+		Save: "저장",
+		Sessions: "세션",
+		"Set the API endpoint and a personal API key in this dashboard's inputs.": "이 대시보드의 입력 항목에 API 엔드포인트와 개인 API 키를 설정하세요.",
+		Settings: "설정",
+		"Show {name}": "{name} 표시",
+		"The API key was rejected.": "API 키가 거부되었습니다.",
+		"The request timed out.": "요청 시간이 초과되었습니다.",
+		"The server answered {status}.": "서버가 {status}을(를) 반환했습니다.",
+		"The server's answer isn't valid Rybbit JSON.": "서버 응답이 올바른 Rybbit JSON이 아닙니다.",
+		"Too many requests. Try again in a minute.": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
+		"Try again": "다시 시도",
+		Unknown: "알 수 없음",
+		Views: "조회수",
+		"Views per visit": "방문당 조회수",
+		"Visit duration": "방문 시간",
+		"Visitor threshold": "방문자 기준",
+		Visitors: "방문자",
+		"Visitors and views by day": "일별 방문자 및 조회수",
+		"Visitors and views by hour": "시간별 방문자 및 조회수",
+		"Visitors · sum": "방문자 · 합계",
+		"Visitors · {range}": "방문자 · {range}",
+		Visits: "방문",
+		Websites: "웹사이트",
+		"Your Order": "내 순서",
+		"Your order": "내 순서",
+		"by visitors": "방문자순",
+		"down {p}": "{p} 감소",
+		"in your order": "내 순서",
+		new: "신규",
+		"previous 24 hours": "지난 24시간",
+		"previous 30 days": "지난 30일",
+		"previous 7 days": "지난 7일",
+		"previous 90 days": "지난 90일",
+		"up {p}": "{p} 증가",
+		views: "회 조회",
+		"{n} online": "{n}명 온라인",
+		"{n} visitor in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
+		"{n} visitor online": "방문자 {n}명 온라인",
+		"{n} visitors in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
+		"{n} visitors online": "방문자 {n}명 온라인",
+		"{n} websites": "웹사이트 {n}개"
+	}
+};
+function matchLocale(tag) {
+	const lower = tag.trim().toLowerCase().replaceAll("_", "-");
+	if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
+	if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
+	if (/^ja(?:-|$)/.test(lower)) return "ja";
+	if (/^ko(?:-|$)/.test(lower)) return "ko";
+	if (/^en(?:-|$)/.test(lower)) return "en";
+	return null;
+}
+function detectLanguage() {
+	if (typeof navigator === "undefined") return "en";
+	const tags = Array.isArray(navigator.languages) ? navigator.languages : typeof navigator.language === "string" ? [navigator.language] : [];
+	for (const tag of tags) {
+		const matched = matchLocale(String(tag));
+		if (matched) return matched;
+	}
+	return "en";
+}
+var currentLocale = signal(detectLanguage());
+async function initLocale() {
+	if (typeof $metrix === "undefined" || !await $metrix.caniuse?.("app.locale")) return;
+	const raw = await $metrix.system?.("app.locale");
+	if (!raw) return;
+	const next = matchLocale(raw) ?? "en";
+	if (next !== currentLocale.value) {
+		currentLocale.value = next;
+		$metrix.invalidate();
+	}
+}
+function tr(source) {
+	const lang = currentLocale.value;
+	if (lang === "en") return source;
+	return STRINGS[lang][source] ?? source;
+}
+function fill(template, values) {
+	return template.replace(/\{(\w+)\}/g, (_, key) => values[key] === void 0 ? "" : String(values[key]));
+}
+// src/format.ts
+var SPANS = [
+	{
+		label: "24H",
+		longKey: "previous 24 hours",
+		hours: true,
+		n: 24
+	},
+	{
+		label: "7D",
+		longKey: "previous 7 days",
+		hours: false,
+		n: 7
+	},
+	{
+		label: "30D",
+		longKey: "previous 30 days",
+		hours: false,
+		n: 30
+	},
+	{
+		label: "90D",
+		longKey: "previous 90 days",
+		hours: false,
+		n: 90
+	}
+];
+function count(value) {
+	const v = Math.round(Number(value) || 0);
+	const a = Math.abs(v);
+	const short = (x) => {
+		if (Math.abs(x) >= 100) return String(Math.floor(x));
+		return (Math.floor(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+	};
+	if (a < 1e4) return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	if (a < 1e6) return `${short(v / 1e3)}k`;
+	if (a < 1e9) return `${short(v / 1e6)}M`;
+	return `${short(v / 1e9)}B`;
+}
+function percent(fraction) {
+	const p = Math.abs(fraction * 100);
+	if (p >= 10 || p === 0) return `${Math.round(p)}%`;
+	if (p >= .1) {
+		const s = p.toFixed(1);
+		return `${s.endsWith(".0") ? s.slice(0, -2) : s}%`;
+	}
+	return "<0.1%";
+}
+function duration(sec) {
+	const s = Math.round(Number(sec) || 0);
+	if (s < 60) return `${s}s`;
+	if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+	return `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m`;
+}
+function change(cur, prev) {
+	if (prev === 0 || Number.isNaN(prev)) return [0, false];
+	return [(cur - prev) / prev, true];
+}
+var COUNTRIES = {
+	US: "United States",
+	GB: "United Kingdom",
+	DE: "Germany",
+	FR: "France",
+	CN: "China",
+	JP: "Japan",
+	IN: "India",
+	CA: "Canada",
+	AU: "Australia",
+	BR: "Brazil",
+	NL: "Netherlands",
+	ES: "Spain",
+	IT: "Italy",
+	SE: "Sweden",
+	KR: "South Korea",
+	TW: "Taiwan",
+	HK: "Hong Kong",
+	SG: "Singapore",
+	RU: "Russia",
+	PL: "Poland",
+	CH: "Switzerland",
+	AT: "Austria",
+	BE: "Belgium",
+	DK: "Denmark",
+	NO: "Norway",
+	FI: "Finland",
+	IE: "Ireland",
+	PT: "Portugal",
+	MX: "Mexico",
+	AR: "Argentina",
+	ID: "Indonesia",
+	VN: "Vietnam",
+	TH: "Thailand",
+	PH: "Philippines",
+	MY: "Malaysia",
+	TR: "Türkiye",
+	UA: "Ukraine",
+	IL: "Israel",
+	ZA: "South Africa",
+	NZ: "New Zealand",
+	CZ: "Czechia",
+	RO: "Romania",
+	HU: "Hungary",
+	GR: "Greece",
+	EG: "Egypt",
+	NG: "Nigeria",
+	PK: "Pakistan",
+	BD: "Bangladesh",
+	AE: "United Arab Emirates",
+	SA: "Saudi Arabia",
+	CL: "Chile",
+	CO: "Colombia",
+	PE: "Peru"
+};
+function pathLabel(kind, value) {
+	if (value === "" && kind === "referrer") return tr("Direct");
+	if (value === "") return tr("Unknown");
+	if (kind === "referrer") return value.replace(/^www\./, "");
+	if (kind === "country") return COUNTRIES[value.toUpperCase()] ?? value;
+	return value;
+}
+function spanWindow(sp, now) {
+	const from = new Date(now);
+	const buckets = [];
+	if (sp.hours) {
+		from.setMinutes(0, 0, 0);
+		from.setHours(from.getHours() - (sp.n - 1));
+	} else {
+		from.setHours(0, 0, 0, 0);
+		from.setDate(from.getDate() - (sp.n - 1));
+	}
+	for (let i = 0; i < sp.n; i++) {
+		const bucket = new Date(from);
+		if (sp.hours) bucket.setHours(from.getHours() + i);
+		else bucket.setDate(from.getDate() + i);
+		buckets.push(bucket);
+	}
+	return [
+		from.getTime(),
+		now.getTime(),
+		buckets
+	];
+}
+function parseTime(raw) {
+	if (raw == null) return null;
+	if (typeof raw === "number") return new Date(raw);
+	const s = String(raw).trim();
+	const parsed = new Date(s);
+	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
+	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
+	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
+	return null;
+}
+function bucketize(points, buckets, hours) {
+	const out = Array.from({ length: buckets.length }, () => 0);
+	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	for (const point of points ?? []) {
+		const time = parseTime(point.x);
+		if (!time) continue;
+		const i = idx.get(key(time));
+		if (i !== void 0) out[i] += Number(point.y) || 0;
+	}
+	return out;
+}
+function statNum(stats, name) {
+	const cell = stats?.[name];
+	const raw = typeof cell === "object" && cell !== null && "value" in cell ? cell.value : cell;
+	const n = Number(raw);
+	return Number.isFinite(n) ? n : 0;
+}
+function bounceRate(stats) {
+	const visits = statNum(stats, "visits");
+	return visits ? Math.min(1, statNum(stats, "bounces") / visits) : 0;
+}
+function visitDur(stats) {
+	const visits = statNum(stats, "visits");
+	return visits ? statNum(stats, "totaltime") / visits : 0;
+}
+// src/state.ts
+function sameIDs(a, b) {
+	return JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort());
+}
+function loadConfig() {
+	const base = {
+		range: 0,
+		hidden: [],
+		order: [],
+		customOrder: false,
+		notifyEnabled: false,
+		notifyThreshold: 100
+	};
+	try {
+		const parsed = JSON.parse(localStorage.getItem("rybbit.cfg") || "{}");
+		Object.assign(base, parsed);
+	} catch {}
+	base.range = Math.min(Math.max(base.range | 0, 0), SPANS.length - 1);
+	base.hidden = Array.isArray(base.hidden) ? base.hidden.map(String) : [];
+	base.order = Array.isArray(base.order) ? base.order.map(String) : [];
+	base.customOrder = base.customOrder === true;
+	base.notifyEnabled = base.notifyEnabled === true;
+	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	return base;
+}
+var cfg = signal(loadConfig());
+function saveCfg() {
+	try {
+		localStorage.setItem("rybbit.cfg", JSON.stringify(cfg.value));
+	} catch {}
+}
+var alertRevision = 0;
+var alertLatched = false;
+function resetAlert() {
+	alertRevision++;
+	alertLatched = false;
+}
+var notifyDraft = signal(String(cfg.value.notifyThreshold));
+var notifyError = signal("");
+function patchCfg(patch) {
+	const old = cfg.value;
+	const next = {
+		...old,
+		...patch
+	};
+	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
+	cfg.value = next;
+	saveCfg();
+}
+function saveThreshold(value = notifyDraft.value) {
+	notifyDraft.value = String(value);
+	const n = Number(notifyDraft.value);
+	if (!notifyDraft.value.trim() || !Number.isSafeInteger(n) || n < 0) {
+		notifyError.value = tr("Enter a non-negative whole number.");
+		return;
+	}
+	notifyError.value = "";
+	if (n !== cfg.value.notifyThreshold) patchCfg({ notifyThreshold: n });
+}
+function optionalSecret(name) {
+	try {
+		return $metrix.secret(name) || "";
+	} catch {
+		return "";
+	}
+}
+var siteBase = "";
+var envRef = { inputs: {} };
+var session = null;
+function configured() {
+	const rawBase = envRef.inputs?.baseURL;
+	const base = typeof rawBase === "string" ? rawBase.trim() : "";
+	return Boolean(base && optionalSecret("apiKey").trim());
+}
+function normalizeEndpoint(raw) {
+	let s = (typeof raw === "string" ? raw : "").trim().replace(/\/+$/, "");
+	if (!s) s = "https://app.rybbit.io";
+	if (!s.includes("://")) s = `https://${s}`;
+	return s.endsWith("/api") ? s : `${s}/api`;
+}
+var sites = signal([]);
+var page = signal("settings");
+var openId = signal("");
+var listErr = signal("");
+var loading = signal(0);
+var loadedAt = signal(0);
+var buckets = signal([]);
+var gen = 0;
+var refreshController = null;
+var detailController = null;
+var activeRequest = null;
+var rangeCache = /* @__PURE__ */ new Map();
+var currentGen = () => gen;
+function abortRequests() {
+	if (refreshController) refreshController.abort();
+	if (detailController) detailController.abort();
+	refreshController = null;
+	detailController = null;
+}
+function initEndpoints(env) {
+	envRef = env ?? { inputs: {} };
+	const base = normalizeEndpoint(envRef.inputs?.baseURL);
+	const key = optionalSecret("apiKey").trim();
+	const isConfigured = configured();
+	if (!session || session.base !== base || session.key !== key || session.configured !== isConfigured) {
+		session = {
+			base,
+			key,
+			configured: isConfigured
+		};
+		gen++;
+		resetAlert();
+		abortRequests();
+		rangeCache.clear();
+		activeRequest = null;
+		batch(() => {
+			loading.value = 0;
+			sites.value = [];
+			openId.value = "";
+			listErr.value = "";
+			loadedAt.value = 0;
+			buckets.value = [];
+			page.value = isConfigured ? "sites" : "settings";
+		});
+	}
+	siteBase = base.replace(/\/api$/, "");
+}
+var API_MESSAGE_KEYS = {
+	401: "The API key was rejected.",
+	403: "Access was denied. Check the personal API key's site permissions and analytics:read access.",
+	404: "Nothing found at this endpoint.",
+	429: "Too many requests. Try again in a minute."
+};
+async function api(path, query, signal) {
+	const account = session;
+	if (!account) throw new Error(tr("Could not reach the server."));
+	const url = new URL(account.base + path);
+	for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
+	let res;
+	try {
+		res = await fetch(url.toString(), {
+			signal,
+			headers: {
+				Accept: "application/json",
+				Authorization: `Bearer ${account.key}`
+			}
+		});
+	} catch (error) {
+		if (signal.aborted) throw signal.reason ?? error;
+		throw new Error(tr("Could not reach the server."));
+	}
+	if (!res.ok) {
+		if (res.body) await res.body.cancel();
+		const messageKey = API_MESSAGE_KEYS[res.status];
+		const err = new Error(messageKey ? tr(messageKey) : fill(tr("The server answered {status}."), { status: res.status }));
+		err.status = res.status;
+		throw err;
+	}
+	try {
+		return await res.json();
+	} catch {
+		throw new Error(tr("The server's answer isn't valid Rybbit JSON."));
+	}
+}
+async function apiWebsites(signal) {
+	const orgs = await api("/organizations", {}, signal);
+	const all = (Array.isArray(orgs) ? orgs : []).flatMap((org) => org.sites ?? []);
+	const map = /* @__PURE__ */ new Map();
+	for (const item of all) {
+		if (item.id == null) continue;
+		const id = String(item.id);
+		map.set(id, {
+			id,
+			name: item.name || item.domain || id,
+			domain: item.domain || ""
+		});
+	}
+	return [...map.values()];
+}
+function timeQuery(from, to, now = Date.now()) {
+	const end = Math.max(0, Math.floor((now - to) / 6e4));
+	return {
+		past_minutes_start: end + Math.max(1, Math.ceil((to - from) / 6e4)),
+		past_minutes_end: end,
+		time_zone: $metrix.timeZone || "UTC"
+	};
+}
+async function apiStats(id, from, to, signal) {
+	const path = `/sites/${encodeURIComponent(id)}/overview`;
+	const currentQuery = timeQuery(from, to, Date.now());
+	const width = Number(currentQuery.past_minutes_start) - Number(currentQuery.past_minutes_end);
+	const previousQuery = {
+		...currentQuery,
+		past_minutes_end: currentQuery.past_minutes_start,
+		past_minutes_start: Number(currentQuery.past_minutes_start) + width
+	};
+	const [current, previous] = await Promise.all([api(path, currentQuery, signal), api(path, previousQuery, signal)]);
+	const adapt = (res) => {
+		const s = res.data ?? {};
+		const visits = Number(s.sessions) || 0;
+		return {
+			visitors: Number(s.users) || 0,
+			pageviews: Number(s.pageviews) || 0,
+			visits,
+			bounces: visits * (Number(s.bounce_rate) || 0) / 100,
+			totaltime: visits * (Number(s.session_duration) || 0)
+		};
+	};
+	return [adapt(current), adapt(previous)];
+}
+function activeNumber(value) {
+	if (typeof value !== "number" && typeof value !== "string" || typeof value === "string" && !value.trim()) throw new Error(tr("Invalid live count"));
+	const n = Number(value);
+	if (!Number.isFinite(n) || n < 0) throw new Error(tr("Invalid live count"));
+	return n;
+}
+async function apiActive(id, signal) {
+	return activeNumber((await api(`/sites/${encodeURIComponent(id)}/live-user-count`, { minutes: 5 }, signal))?.count);
+}
+async function apiSeries(id, from, to, unit, signal) {
+	const rows = (await api(`/sites/${encodeURIComponent(id)}/overview/time-series`, {
+		...timeQuery(from, to),
+		bucket: unit
+	}, signal)).data ?? [];
+	return [rows.map((point) => ({
+		x: point.time,
+		y: point.pageviews
+	})), rows.map((point) => ({
+		x: point.time,
+		y: point.users
+	}))];
+}
+async function apiMetrics(id, kind, from, to, limit, signal) {
+	return ((await api(`/sites/${encodeURIComponent(id)}/metric`, {
+		...timeQuery(from, to),
+		parameter: kind === "path" ? "pathname" : kind,
+		limit
+	}, signal)).data?.data ?? []).map((point) => ({
+		x: typeof point.value === "string" || typeof point.value === "number" ? String(point.value) : "",
+		y: Number(kind === "path" ? point.pageviews : point.count) || 0
+	}));
+}
+function dashboardURL(id) {
+	return `${siteBase}/${encodeURIComponent(id)}/main`;
+}
+function emptySite(w) {
+	return {
+		id: w.id,
+		name: w.name,
+		domain: w.domain,
+		cur: {},
+		prev: {},
+		views: [],
+		visitors: [],
+		active: w.active || 0,
+		loaded: false,
+		statsAvailable: false,
+		seriesAvailable: false,
+		err: null,
+		detailGen: -1,
+		pages: null,
+		referrers: null,
+		countries: null,
+		detailErr: null
+	};
+}
+function cloneSites(list) {
+	return list.map((s) => ({
+		...s,
+		cur: { ...s.cur },
+		prev: { ...s.prev },
+		views: s.views.slice(),
+		visitors: s.visitors.slice(),
+		pages: s.pages && s.pages.map((row) => ({ ...row })),
+		referrers: s.referrers && s.referrers.map((row) => ({ ...row })),
+		countries: s.countries && s.countries.map((row) => ({ ...row }))
+	}));
+}
+function cacheRange() {
+	rangeCache.set(cfg.value.range, {
+		sites: cloneSites(sites.value),
+		buckets: buckets.value.slice(),
+		loadedAt: loadedAt.value
+	});
+}
+function launch(task) {
+	Promise.resolve(task).catch(() => {});
+}
+function launchRefresh() {
+	launch(refresh());
+}
+var siteById = (id) => sites.value.find((s) => s.id === id) ?? null;
+var openSiteData = computed(() => {
+	const s = siteById(openId.value);
+	return s ? { ...s } : null;
+});
+var byName = (x, y) => {
+	const xn = (x.name || "").toLowerCase();
+	const yn = (y.name || "").toLowerCase();
+	return xn < yn ? -1 : xn > yn ? 1 : 0;
+};
+var ordered = computed(() => {
+	const out = sites.value.slice();
+	if (cfg.value.customOrder) {
+		const rank = (s) => {
+			const i = cfg.value.order.indexOf(s.id);
+			return i >= 0 ? i : cfg.value.order.length;
+		};
+		out.sort((x, y) => {
+			const rx = rank(x);
+			const ry = rank(y);
+			return rx !== ry ? rx - ry : byName(x, y);
+		});
+		return out;
+	}
+	out.sort((x, y) => {
+		const xv = x.cur.visitors ?? 0;
+		const yv = y.cur.visitors ?? 0;
+		return xv !== yv ? yv - xv : byName(x, y);
+	});
+	return out;
+});
+var visible = computed(() => ordered.value.filter((s) => !cfg.value.hidden.includes(s.id)));
+var totals = computed(() => {
+	const cur = {
+		pageviews: 0,
+		visitors: 0,
+		visits: 0
+	};
+	const prev = {
+		pageviews: 0,
+		visitors: 0,
+		visits: 0
+	};
+	let visitors = null;
+	let active = 0;
+	let loaded = true;
+	for (const s of visible.value) {
+		if (!s.loaded) loaded = false;
+		for (const k of [
+			"pageviews",
+			"visitors",
+			"visits"
+		]) {
+			cur[k] += s.cur[k] ?? 0;
+			prev[k] += s.prev[k] ?? 0;
+		}
+		active += s.active;
+		if (visitors === null) visitors = Array.from({ length: s.visitors.length }, () => 0);
+		for (let i = 0; i < Math.min(visitors.length, s.visitors.length); i++) visitors[i] += s.visitors[i];
+	}
+	return [
+		cur,
+		prev,
+		visitors ?? [],
+		active,
+		loaded
+	];
+});
+var liveTotal = computed(() => visible.value.reduce((n, s) => n + s.active, 0));
+function alertBatch(g, revision, list) {
+	return {
+		g,
+		revision,
+		ids: list.map((s) => s.id),
+		visible: list.filter((s) => !cfg.value.hidden.includes(s.id)).map((s) => s.id)
+	};
+}
+function evaluateAlert(alert, results) {
+	if (alert.g !== gen || alert.revision !== alertRevision || !cfg.value.notifyEnabled || !sameIDs(alert.ids, sites.value.map((s) => s.id)) || !alert.visible.length) return;
+	let total = 0;
+	for (const id of alert.visible) {
+		const result = results.find((r) => r && r.id === id);
+		if (!result || result.active === null) return;
+		total += result.active;
+	}
+	if (total <= cfg.value.notifyThreshold) {
+		alertLatched = false;
+		return;
+	}
+	if (alertLatched) return;
+	alertLatched = true;
+	if (typeof Notification !== "function") return;
+	const body = fill(tr("Above {threshold} across {n} visible websites."), {
+		threshold: cfg.value.notifyThreshold,
+		n: alert.visible.length
+	});
+	try {
+		new Notification(`Rybbit · ${fill(tr("{n} online"), { n: total })}`, {
+			body,
+			tag: "live-visitors",
+			silent: true
+		});
+	} catch {}
+}
+function merge(list) {
+	if (!sameIDs(list.map((s) => s.id), sites.value.map((s) => s.id))) resetAlert();
+	const keep = new Map(sites.value.map((s) => [s.id, s]));
+	const next = list.map((w) => {
+		const s = keep.get(w.id) ?? emptySite(w);
+		s.name = w.name;
+		s.domain = w.domain;
+		return s;
+	});
+	batch(() => {
+		sites.value = next;
+		if (page.value === "site" && !siteById(openId.value)) {
+			page.value = "sites";
+			openId.value = "";
+		}
+	});
+}
+async function loadSite(g, id, sp, from, to, bks, signal) {
+	const [stats, series, active] = await Promise.allSettled([
+		apiStats(id, from, to, signal),
+		apiSeries(id, from, to, sp.hours ? "hour" : "day", signal),
+		apiActive(id, signal)
+	]);
+	if (g !== gen) return void 0;
+	const next = sites.value.slice();
+	const s = next.find((x) => x.id === id);
+	if (!s) return void 0;
+	s.err = null;
+	for (const r of [
+		stats,
+		series,
+		active
+	]) if (r.status === "rejected") {
+		s.err = r.reason;
+		break;
+	}
+	s.statsAvailable = stats.status === "fulfilled";
+	s.seriesAvailable = series.status === "fulfilled";
+	if (stats.status === "fulfilled") [s.cur, s.prev] = stats.value;
+	if (series.status === "fulfilled") {
+		s.views = bucketize(series.value[0], bks, sp.hours);
+		s.visitors = bucketize(series.value[1], bks, sp.hours);
+	}
+	if (active.status === "fulfilled") s.active = active.value;
+	s.loaded = true;
+	sites.value = next;
+	$metrix.invalidate();
+	return {
+		id,
+		active: active.status === "fulfilled" ? active.value : null
+	};
+}
+async function refresh(knownSites = false) {
+	if (!configured()) return;
+	abortRequests();
+	const controller = refreshController = new AbortController();
+	const signal = controller.signal;
+	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	activeRequest = null;
+	const g = ++gen;
+	let revision = alertRevision;
+	const sp = SPANS[cfg.value.range];
+	const [from, to, bks] = spanWindow(sp, /* @__PURE__ */ new Date());
+	batch(() => {
+		buckets.value = bks;
+		loading.value = 1;
+		listErr.value = "";
+	});
+	$metrix.invalidate();
+	try {
+		if (!knownSites || sites.value.length === 0) {
+			const list = await apiWebsites(signal);
+			if (g !== gen) return;
+			const unchanged = revision === alertRevision;
+			merge(list);
+			if (unchanged) revision = alertRevision;
+			$metrix.invalidate();
+		}
+		const list = sites.value.slice().sort((a, b) => a.id === openId.value ? -1 : b.id === openId.value ? 1 : 0);
+		const detail = page.value === "site" && openId.value ? loadDetail(signal) : null;
+		const batchAlert = alertBatch(g, revision, list);
+		const [results] = await Promise.all([Promise.all(list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal))), detail]);
+		evaluateAlert(batchAlert, results);
+		if (g === gen) {
+			if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) loadedAt.value = Date.now();
+			cacheRange();
+		}
+	} catch (error) {
+		if (g === gen) listErr.value = error instanceof Error ? error.message : String(error);
+	} finally {
+		clearTimeout(timer);
+		if (g === gen) {
+			loading.value--;
+			$metrix.invalidate();
+		}
+	}
+}
+async function refreshActive() {
+	if (!configured() || sites.value.length === 0 || loading.value > 0) return;
+	if (activeRequest) return activeRequest;
+	const g = gen;
+	const current = sites.value.slice();
+	const batchAlert = alertBatch(g, alertRevision, current);
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 12e3);
+	activeRequest = (async () => {
+		const counts = await Promise.all(current.map((s) => apiActive(s.id, controller.signal).catch(() => null)));
+		if (g !== gen) return;
+		current.forEach((s, i) => {
+			const nextCount = counts[i];
+			if (nextCount !== null) s.active = nextCount;
+		});
+		sites.value = sites.value.slice();
+		evaluateAlert(batchAlert, current.map((s, i) => ({
+			id: s.id,
+			active: counts[i]
+		})));
+		$metrix.invalidate();
+	})();
+	try {
+		await activeRequest;
+	} finally {
+		clearTimeout(timer);
+		if (g === gen) activeRequest = null;
+	}
+}
+async function loadDetail(parentSignal) {
+	const s = siteById(openId.value);
+	if (!s || s.detailGen === gen) return;
+	const g = gen;
+	s.detailGen = g;
+	s.detailErr = null;
+	sites.value = sites.value.slice();
+	const sp = SPANS[cfg.value.range];
+	const [from, to] = spanWindow(sp, /* @__PURE__ */ new Date());
+	if (detailController) detailController.abort();
+	const controller = detailController = new AbortController();
+	s.detailRequest = controller;
+	controller.signal.addEventListener("abort", () => {
+		if (s.detailRequest === controller) s.detailGen = -1;
+	}, { once: true });
+	const abort = () => controller.abort();
+	if (parentSignal) parentSignal.addEventListener("abort", abort, { once: true });
+	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	loading.value++;
+	$metrix.invalidate();
+	const [pages, referrers, countries] = await Promise.allSettled([
+		apiMetrics(s.id, "path", from, to, 6, controller.signal),
+		apiMetrics(s.id, "referrer", from, to, 6, controller.signal),
+		apiMetrics(s.id, "country", from, to, 6, controller.signal)
+	]);
+	clearTimeout(timer);
+	if (parentSignal) parentSignal.removeEventListener("abort", abort);
+	if (g === gen) loading.value--;
+	const cur = siteById(s.id);
+	if (!cur || g !== gen || cur.detailRequest !== controller || detailController !== controller) return;
+	if (pages.status === "fulfilled") cur.pages = pages.value;
+	if (referrers.status === "fulfilled") cur.referrers = referrers.value;
+	if (countries.status === "fulfilled") cur.countries = countries.value;
+	for (const r of [
+		pages,
+		referrers,
+		countries
+	]) if (r.status === "rejected") {
+		cur.detailErr = r.reason;
+		break;
+	}
+	sites.value = sites.value.slice();
+	$metrix.invalidate();
+}
+function openSite(id) {
+	batch(() => {
+		page.value = "site";
+		openId.value = id;
+	});
+	launch(loadDetail());
+	$metrix.invalidate();
+}
+function setRange(index) {
+	if (index === cfg.value.range || index < 0 || index >= SPANS.length) return;
+	cacheRange();
+	const cached = rangeCache.get(index);
+	batch(() => {
+		patchCfg({ range: index });
+		sites.value = cached ? cloneSites(cached.sites) : sites.value.map(emptySite);
+		loadedAt.value = cached ? cached.loadedAt : 0;
+		if (cached) buckets.value = cached.buckets.slice();
+	});
+	launch(refresh(true));
+}
+var stale = () => loadedAt.value === 0 || Date.now() - loadedAt.value > 6e4;
+function setCustomOrder(on) {
+	if (on === cfg.value.customOrder) return;
+	const patch = { customOrder: on };
+	if (on && cfg.value.order.length === 0) patch.order = ordered.value.map((s) => s.id);
+	patchCfg(patch);
+}
+function setOrder(order) {
+	patchCfg({
+		order,
+		customOrder: true
+	});
+}
+function toggleHidden(id) {
+	const hidden = cfg.value.hidden.slice();
+	const i = hidden.indexOf(id);
+	if (i >= 0) hidden.splice(i, 1);
+	else hidden.push(id);
+	patchCfg({ hidden });
+}
+function moveRows(items, rows, to) {
+	const inRows = (i) => (rows ?? []).includes(i);
+	const picked = [];
+	const rest = [];
+	let at = to;
+	items.forEach((s, i) => {
+		if (inRows(i)) {
+			picked.push(s.id);
+			if (i < to) at--;
+		} else rest.push(s.id);
+	});
+	at = Math.min(Math.max(at, 0), rest.length);
+	return [
+		...rest.slice(0, at),
+		...picked,
+		...rest.slice(at)
+	];
+}
+function reorderVisible(vis, rows, to) {
+	const moved = moveRows(vis, rows, to);
+	const all = ordered.value.map((s) => s.id);
+	let j = 0;
+	for (let i = 0; i < all.length; i++) if (!cfg.value.hidden.includes(all[i])) all[i] = moved[j++];
+	setOrder(all);
+}
+function back() {
+	batch(() => {
+		page.value = "sites";
+		openId.value = "";
+	});
+}
+// src/bridge.ts
+var doc = undom();
+globalThis.document = doc;
+var nodeProto = Object.getPrototypeOf(doc.body);
+if (typeof nodeProto.contains !== "function") nodeProto.contains = function contains(target) {
+	for (let node = target; node; node = node.parentNode) if (node === this) return true;
+	return false;
+};
+try {
+	const textNode = doc.createTextNode("");
+	if (!("data" in textNode)) Object.defineProperty(Object.getPrototypeOf(textNode), "data", {
+		get() {
+			return this.nodeValue;
+		},
+		set(value) {
+			this.nodeValue = value;
+		}
+	});
+} catch {}
+var root = doc.createElement("root");
+doc.body.appendChild(root);
+var pendingRender = false;
+options.debounceRendering = (cb) => {
+	if (pendingRender) return;
+	pendingRender = true;
+	Promise.resolve().then(() => {
+		pendingRender = false;
+		cb();
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
+	});
+};
+var xpropSeq = 0;
+var xpropRegistry = /* @__PURE__ */ new Map();
+function C(type, props, ...children) {
+	if (typeof type === "function") return h(type, props ?? null, ...children);
+	const scalar = {};
+	const complex = {};
+	for (const key of Object.keys(props ?? {})) {
+		const value = props?.[key];
+		if (value === null || value === void 0) continue;
+		if (key === "key") {
+			scalar.xkey = value;
+			continue;
+		}
+		if (typeof value === "boolean" || typeof value === "object") complex[key] = value;
+		else scalar[key] = value;
+	}
+	if (Object.keys(complex).length > 0) {
+		const id = `xp${++xpropSeq}`;
+		xpropRegistry.set(id, complex);
+		scalar.xprops = id;
+	}
+	return h(type, {
+		...scalar,
+		xtype: type
+	}, ...children);
+}
+var EVENT_NAME = { onInput: "onChange" };
+var SKIP_OWN = /* @__PURE__ */ new Set([
+	"nodeType",
+	"nodeName",
+	"childNodes",
+	"attributes",
+	"__handlers",
+	"style",
+	"parentNode",
+	"__e",
+	"__a",
+	"namespace",
+	"xtype",
+	"xprops",
+	"xkey",
+	"ownerSVGElement",
+	"data",
+	"innerHTML"
+]);
+function domToTree(el, usedProps) {
+	if (el == null) return null;
+	if (el.nodeType === 3) return el.data != null ? el.data : el.nodeValue ?? "";
+	const props = {};
+	let key;
+	for (const prop of Object.keys(el)) {
+		if (SKIP_OWN.has(prop)) continue;
+		const value = el[prop];
+		if (value === void 0 || typeof value === "function") continue;
+		if (value !== null && typeof value === "object") continue;
+		props[prop] = value;
+	}
+	for (const attr of el.attributes) {
+		if (attr.name === "xtype" || attr.name === "xprops" || attr.name in props) continue;
+		if (attr.name === "xkey") {
+			key = attr.value;
+			continue;
+		}
+		props[attr.name] = attr.value;
+	}
+	const xid = el.getAttributeNS(null, "xprops");
+	if (xid && xpropRegistry.has(xid)) {
+		usedProps.add(xid);
+		Object.assign(props, xpropRegistry.get(xid));
+	}
+	if (el.__e) for (const eventKey of Object.keys(el.__e)) {
+		const fn = el.__e[eventKey];
+		if (typeof fn !== "function") continue;
+		props[EVENT_NAME[eventKey] ?? eventKey] = fn;
+	}
+	const node = {
+		type: el.getAttributeNS(null, "xtype") || el.nodeName.charAt(0) + el.nodeName.slice(1).toLowerCase(),
+		props,
+		children: []
+	};
+	if (key) node.key = key;
+	for (const child of el.childNodes) {
+		const rendered = domToTree(child, usedProps);
+		if (rendered === null || rendered === void 0) continue;
+		node.children.push(rendered);
+	}
+	return node;
+}
+function renderRootChildren(vnode) {
+	render$1(vnode, root);
+	const children = [];
+	const usedProps = /* @__PURE__ */ new Set();
+	for (const child of root.childNodes) {
+		const node = domToTree(child, usedProps);
+		if (node !== null && node !== void 0) children.push(node);
+	}
+	for (const id of xpropRegistry.keys()) if (!usedProps.has(id)) xpropRegistry.delete(id);
+	return children;
+}
+// src/icons.ts
+var BRAND = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 263.33 263.33\">\n  \n  <g transform=\"translate(0, 44.9)\">\n    <g>\n      <polygon fill=\"currentColor\" points=\"181.28 171.2 227.21 123.96 261.15 171.2 181.28 171.2\"/>\n      <path fill=\"currentColor\" d=\"M261.15,89.05L206.64,2.33l-33.22,17.75-34.61-7.4c2.88,5.56,4.56,12.11,4.56,19.15,0,20.03-13.46,36.26-30.06,36.26-13.66,0-25.17-11-28.83-26.06l-39.92,71.46L2.18,94.19l22.66,77.01h55.81l22.28-54.01v54.01h64.66l-49.95-82.15h143.51Z\"/>\n    </g>\n    <ellipse fill=\"currentColor\" cx=\"105.94\" cy=\"28.62\" rx=\"12.9\" ry=\"18.88\"/>\n  </g>\n</svg>";
+var ICON = {
+	refresh: "ri:refresh-line",
+	settings: "ri:settings-3-line",
+	back: "ri:arrow-left-s-line",
+	external: "ri:arrow-right-up-line",
+	up: "ri:arrow-up-line",
+	down: "ri:arrow-down-line",
+	alert: "ri:error-warning-line",
+	grip: "ri:draggable"
+};
+// src/views.ts
+var K = {
+	muted: "textMuted",
+	faint: "textMuted",
+	hover: "surfaceHover",
+	press: "surfacePressed",
+	up: "success",
+	down: "danger",
+	viewsBar: "accentSubtle",
+	accent: "accent",
+	text: "text"
+};
+var GUT = 16;
+var PANEL_W = 360;
+var TX = (text, props) => C("Text", props ?? {}, String(text));
+function errorText(err) {
+	return err instanceof Error ? err.message : String(err);
+}
+function IconEl(props) {
+	const size = props.size || 14;
+	return C("Icon", {
+		...props.name ? { name: props.name } : { svg: props.svg },
+		fontSize: size,
+		width: size,
+		height: size,
+		shrink: 0,
+		...props.color ? { textColor: props.color } : {},
+		label: props.label,
+		tooltip: props.tip
+	});
+}
+var skeleton = (w, hgt, extra) => C("Box", {
+	width: w,
+	height: hgt,
+	radius: 4,
+	background: K.hover,
+	...extra
+});
+function Sparkline(props) {
+	const values = props.values ?? [];
+	const hgt = props.height || 20;
+	if (values.length < 2) return C("Box", {
+		height: hgt,
+		...props.width ? {
+			width: props.width,
+			shrink: 0
+		} : {
+			grow: 1,
+			minWidth: 0,
+			fillWidth: true
+		}
+	});
+	const color = Math.max(...values, 0) === 0 ? K.faint : props.color || K.accent;
+	return C("Chart", {
+		type: "area",
+		axes: false,
+		grid: false,
+		curve: "monotone",
+		height: hgt,
+		strokeWidth: props.wide ? 1.75 : 1.5,
+		label: props.label,
+		...props.width ? {
+			width: props.width,
+			shrink: 0
+		} : {
+			grow: 1,
+			minWidth: 0,
+			fillWidth: true
+		},
+		series: [{
+			name: props.name || "",
+			color,
+			fill: {
+				from: .2,
+				to: .02
+			},
+			points: values.map((y, i) => ({
+				x: i,
+				y
+			}))
+		}]
+	});
+}
+function IconButton(props) {
+	const icon = props.busy ? C("Icon", {
+		name: props.name,
+		fontSize: 15,
+		width: 15,
+		height: 15,
+		shrink: 0,
+		textColor: K.muted,
+		label: props.label,
+		keyframes: {
+			duration: 900,
+			repeat: -1,
+			ease: "linear",
+			frames: [{
+				at: 0,
+				rotate: 0
+			}, {
+				at: 1,
+				rotate: 360
+			}]
+		}
+	}) : C(IconEl, {
+		name: props.name,
+		size: 15,
+		color: K.muted
+	});
+	return C("Column", {
+		width: 28,
+		height: 28,
+		center: true,
+		radius: 7,
+		label: props.label,
+		tooltip: props.label,
+		cursor: "pointer",
+		hover: { background: K.hover },
+		pressed: { background: K.press },
+		onClick: props.onClick,
+		key: props.k
+	}, icon);
+}
+function TextButton(props) {
+	const kids = [];
+	if (props.name && props.iconFirst) kids.push(C(IconEl, {
+		name: props.name,
+		size: 14
+	}));
+	kids.push(TX(props.label, { noWrap: true }));
+	if (props.name && !props.iconFirst) kids.push(C(IconEl, {
+		name: props.name,
+		size: 12
+	}));
+	return C("Row", {
+		padding: [4, 8],
+		gap: 3,
+		radius: 6,
+		fontSize: 12,
+		fontWeight: 500,
+		alignItems: "center",
+		textColor: K.muted,
+		cursor: "pointer",
+		hover: {
+			background: K.hover,
+			textColor: K.text
+		},
+		pressed: {
+			background: K.press,
+			textColor: K.text
+		},
+		label: props.label,
+		tooltip: props.tip,
+		onClick: props.onClick,
+		key: props.k
+	}, ...kids);
+}
+function Delta(props) {
+	const [fraction, ok] = change(props.cur, props.prev);
+	const base = {
+		gap: 1,
+		alignItems: "center",
+		fontSize: props.size || 11,
+		fontWeight: 500,
+		fontFeatures: "tnum"
+	};
+	if (!ok && props.cur === 0) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX("—"));
+	if (!ok) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX(tr("new"), { noWrap: true }));
+	if (Math.abs(fraction) < .005) return C("Row", {
+		...base,
+		textColor: K.muted
+	}, TX("0%"));
+	const good = fraction > 0 !== Boolean(props.worse);
+	return C("Row", {
+		...base,
+		textColor: good ? K.up : K.down,
+		label: fill(tr(fraction > 0 ? "up {p}" : "down {p}"), { p: percent(fraction) })
+	}, C(IconEl, {
+		name: fraction > 0 ? ICON.up : ICON.down,
+		size: 10
+	}), TX(percent(fraction), { noWrap: true }));
+}
+function Live(props) {
+	const n = props.n | 0;
+	if (n <= 0 && !props.long) return null;
+	return C("Row", {
+		gap: 5,
+		alignItems: "center",
+		fontSize: 11,
+		tooltip: fill(tr(n === 1 ? "{n} visitor in the last 5 minutes" : "{n} visitors in the last 5 minutes"), { n })
+	}, C("Box", {
+		width: 6,
+		height: 6,
+		radius: 3,
+		background: n > 0 ? K.up : K.faint
+	}), TX(props.long ? fill(tr("{n} online"), { n }) : String(n), {
+		fontFeatures: "tnum",
+		noWrap: true,
+		textColor: n > 0 ? K.up : K.muted,
+		fontWeight: n > 0 ? 500 : void 0
+	}));
+}
+function rangeChanged(value) {
+	setRange(SPANS.findIndex((span) => span.label === value));
+}
+function showSettings() {
+	page.value = "settings";
+}
+function Header() {
+	return C("Column", { gap: 0 }, C("Row", {
+		padding: [
+			12,
+			12,
+			8,
+			GUT
+		],
+		gap: 4
+	}, C("Segmented", {
+		key: "range",
+		options: SPANS.map((span) => span.label),
+		value: SPANS[cfg.value.range].label,
+		label: tr("Range"),
+		onChange: rangeChanged
+	}), C("Spacer"), C(IconButton, {
+		k: "refresh",
+		name: ICON.refresh,
+		label: tr("Refresh"),
+		busy: loading.value > 0,
+		onClick: launchRefresh
+	}), C(IconButton, {
+		k: "settings",
+		name: ICON.settings,
+		label: tr("Settings"),
+		onClick: showSettings
+	})), C("Divider"));
+}
+function OrderMenu() {
+	const custom = cfg.value.customOrder;
+	return C("MenuButton", {
+		key: "order",
+		label: custom ? tr("in your order") : tr("by visitors"),
+		tooltip: tr("Drag websites to put them in your order"),
+		padding: [2, 5],
+		gap: 3,
+		radius: 5,
+		alignItems: "center",
+		hover: {
+			background: K.hover,
+			textColor: K.muted
+		},
+		menu: [{
+			label: tr("Most Visitors First"),
+			checked: !custom,
+			onClick: () => setCustomOrder(false)
+		}, {
+			label: tr("Your Order"),
+			checked: custom,
+			onClick: () => setCustomOrder(true)
+		}]
+	});
+}
+function Summary() {
+	const [cur, prev, visitors, active, loaded] = totals.value;
+	const hasSites = sites.value.length > 0;
+	return C("Column", {
+		padding: [
+			12,
+			GUT,
+			4,
+			GUT
+		],
+		gap: 6
+	}, C("Row", { gap: 6 }, TX(tr("Visitors"), {
+		fontSize: 12,
+		fontWeight: 500,
+		textColor: K.muted
+	}), C("Spacer"), C(Live, {
+		n: active,
+		long: true
+	})), C("Row", {
+		alignItems: "end",
+		gap: 10
+	}, loaded && hasSites ? [TX(count(cur.visitors), {
+		fontSize: 30,
+		fontWeight: 650,
+		fontFeatures: "tnum",
+		letterSpacing: -.6,
+		noWrap: true
+	}), C("Row", { margin: [
+		0,
+		0,
+		6,
+		0
+	] }, C(Delta, {
+		cur: cur.visitors,
+		prev: prev.visitors
+	}))] : skeleton(96, 26, { margin: [
+		6,
+		0,
+		4,
+		0
+	] }), C("Spacer"), loaded && hasSites ? C("Column", {
+		alignItems: "end",
+		margin: [
+			0,
+			0,
+			5,
+			0
+		]
+	}, C("Row", {
+		gap: 4,
+		alignItems: "center"
+	}, TX(count(cur.pageviews), {
+		fontWeight: 600,
+		fontFeatures: "tnum"
+	}), TX(tr("views"), { textColor: K.muted }))) : null), C("Row", { margin: [
+		8,
+		0,
+		0,
+		0
+	] }, visitors.length > 1 ? C(Sparkline, {
+		values: visitors,
+		height: 52,
+		wide: true,
+		label: fill(tr("Visitors · {range}"), { range: tr(SPANS[cfg.value.range].longKey) }),
+		name: tr("Visitors")
+	}) : skeleton(0, 52, {
+		grow: 1,
+		fillWidth: true,
+		minWidth: 0
+	})));
+}
+function SiteRow(props) {
+	const s = props.s;
+	const curVisitors = s.cur.visitors ?? 0;
+	const prevVisitors = s.prev.visitors ?? 0;
+	return C("Row", {
+		key: s.id,
+		padding: [10, 10],
+		gap: 8,
+		radius: 8,
+		alignItems: "center",
+		label: s.name,
+		cursor: "pointer",
+		hover: { background: K.hover },
+		pressed: { background: K.press },
+		onClick: () => openSite(s.id)
+	}, C("Column", {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0,
+		gap: 1
+	}, C("Row", {
+		gap: 6,
+		grow: 1,
+		shrink: 1,
+		minWidth: 0
+	}, TX(s.name, {
+		tooltip: s.name,
+		grow: 1,
+		fontWeight: 500,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), s.active > 0 ? C(Live, { n: s.active }) : null), TX(s.domain || "—", {
+		tooltip: s.domain || "—",
+		fontSize: 12,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	})), !s.loaded ? skeleton(48, 20) : s.err && !curVisitors ? C(IconEl, {
+		name: ICON.alert,
+		size: 13,
+		color: K.down,
+		label: errorText(s.err),
+		tip: errorText(s.err)
+	}) : C(Sparkline, {
+		values: s.visitors,
+		width: 48,
+		height: 20,
+		label: s.name,
+		name: tr("Visitors")
+	}), C("Column", {
+		width: 58,
+		shrink: 0,
+		minWidth: 0,
+		alignItems: "end",
+		gap: 1
+	}, !s.loaded ? [skeleton(32, 11, { margin: [2, 0] }), skeleton(24, 9, { margin: [2, 0] })] : [TX(count(curVisitors), {
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		singleLine: true,
+		minWidth: 0
+	}), C(Delta, {
+		cur: curVisitors,
+		prev: prevVisitors
+	})]));
+}
+function SkeletonRow(props) {
+	return C("Row", {
+		padding: [10, 10],
+		gap: 8,
+		key: props.k
+	}, C("Column", {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0,
+		gap: 6
+	}, skeleton(120, 11), skeleton(80, 9)), skeleton(48, 20), C("Column", {
+		width: 58,
+		shrink: 0,
+		minWidth: 0,
+		alignItems: "end",
+		gap: 6
+	}, skeleton(32, 11), skeleton(24, 9)));
+}
+function Problem(props) {
+	return C("Column", {
+		grow: 1,
+		center: true,
+		gap: 6,
+		padding: [24, 32]
+	}, props.error ? C(IconEl, {
+		name: ICON.alert,
+		size: 22,
+		color: K.down
+	}) : null, TX(props.title, {
+		fontSize: 14,
+		fontWeight: 600,
+		textAlign: "center"
+	}), TX(props.detail, {
+		fontSize: 12,
+		textColor: K.muted,
+		textAlign: "center",
+		lineHeight: 1.35
+	}), C("Row", {
+		gap: 8,
+		margin: [
+			10,
+			0,
+			0,
+			0
+		]
+	}, listErr.value ? C("Button", {
+		key: "retry",
+		onClick: launchRefresh
+	}, tr("Try again")) : null, C("Button", {
+		key: "open-settings",
+		onClick: showSettings
+	}, tr("Settings"))));
+}
+function ListBody() {
+	const vis = visible.value;
+	if (listErr.value && sites.value.length === 0) return C(Problem, {
+		title: tr("Couldn't load your websites"),
+		detail: listErr.value,
+		error: true
+	});
+	if (sites.value.length === 0 && loading.value > 0) return [C(Summary), C("Column", { padding: [4, 6] }, [
+		0,
+		1,
+		2,
+		3
+	].map((i) => C(SkeletonRow, { k: i })))];
+	if (vis.length === 0) return sites.value.length === 0 ? C(Problem, {
+		title: tr("No websites yet"),
+		detail: tr("Add a website in Rybbit, and it shows up here.")
+	}) : C(Problem, {
+		title: tr("Every website is hidden"),
+		detail: tr("Choose the websites to show in Settings.")
+	});
+	return [
+		listErr.value ? C("Column", {
+			padding: [8, GUT],
+			gap: 4
+		}, TX(listErr.value, {
+			fontSize: 12,
+			textColor: K.muted
+		}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null,
+		C(Summary),
+		C("Row", {
+			padding: [
+				8,
+				GUT,
+				2,
+				GUT
+			],
+			gap: 2,
+			alignItems: "center",
+			fontSize: 11,
+			fontWeight: 500,
+			textColor: K.faint
+		}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors"))),
+		C("List", {
+			key: "sites",
+			grow: 1,
+			minHeight: 0,
+			fillWidth: true,
+			padding: [
+				0,
+				6,
+				6,
+				6
+			],
+			label: tr("Websites"),
+			onReorder: (rows, to) => reorderVisible(vis, rows, to)
+		}, vis.map((s) => C(SiteRow, {
+			s,
+			key: s.id
+		})))
+	];
+}
+function ListPage() {
+	return [C(Header), C(ListBody)];
+}
+function metricCells(s) {
+	const perVisit = (st) => st.visits ? (st.pageviews ?? 0) / st.visits : 0;
+	const curVisitors = s.cur.visitors ?? 0;
+	const prevVisitors = s.prev.visitors ?? 0;
+	const curVisits = s.cur.visits ?? 0;
+	const prevVisits = s.prev.visits ?? 0;
+	const curPageviews = s.cur.pageviews ?? 0;
+	const prevPageviews = s.prev.pageviews ?? 0;
+	return [
+		{
+			label: tr("Visitors"),
+			value: count(curVisitors),
+			cur: curVisitors,
+			prev: prevVisitors
+		},
+		{
+			label: tr("Visits"),
+			value: count(curVisits),
+			cur: curVisits,
+			prev: prevVisits
+		},
+		{
+			label: tr("Views"),
+			value: count(curPageviews),
+			cur: curPageviews,
+			prev: prevPageviews
+		},
+		{
+			label: tr("Views per visit"),
+			value: perVisit(s.cur).toFixed(1),
+			cur: perVisit(s.cur),
+			prev: perVisit(s.prev)
+		},
+		{
+			label: tr("Bounce rate"),
+			value: percent(bounceRate(s.cur)),
+			cur: bounceRate(s.cur),
+			prev: bounceRate(s.prev),
+			worse: true
+		},
+		{
+			label: tr("Visit duration"),
+			value: duration(visitDur(s.cur)),
+			cur: visitDur(s.cur),
+			prev: visitDur(s.prev)
+		}
+	];
+}
+function metricsGrid(s) {
+	return C("Grid", {
+		columns: 3,
+		fillWidth: true,
+		minWidth: 0,
+		gapX: 12,
+		gapY: 18
+	}, metricCells(s).map((m) => C("Column", {
+		gap: 3,
+		minWidth: 0,
+		fillWidth: true,
+		key: m.label
+	}, TX(m.label, {
+		fontSize: 11,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), !s.loaded ? [skeleton(48, 16, { margin: [2, 0] }), skeleton(28, 9)] : [TX(m.value, {
+		fontSize: 17,
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		singleLine: true,
+		minWidth: 0,
+		letterSpacing: -.2
+	}), C(Delta, {
+		cur: m.cur,
+		prev: m.prev,
+		worse: m.worse
+	})])));
+}
+var legend = (color, label) => C("Row", {
+	gap: 5,
+	alignItems: "center"
+}, C("Box", {
+	width: 8,
+	height: 8,
+	radius: 2,
+	background: color
+}), TX(label, { noWrap: true }));
+function DetailChart(props) {
+	const s = props.s;
+	const bks = buckets.value;
+	if (bks.length === 0 || s.views.length !== bks.length || s.visitors.length !== bks.length) return C("Box", {
+		height: 150,
+		radius: 8,
+		background: K.hover
+	});
+	return C("Column", { gap: 8 }, C("Row", {
+		gap: 12,
+		fontSize: 11,
+		textColor: K.muted
+	}, legend(K.accent, tr("Visitors")), legend(K.viewsBar, tr("Views")), C("Spacer")), C("Chart", {
+		type: "bar",
+		xKind: "time",
+		height: 150,
+		fillWidth: true,
+		minWidth: 0,
+		hover: true,
+		label: tr(SPANS[cfg.value.range].hours ? "Visitors and views by hour" : "Visitors and views by day"),
+		series: [{
+			name: tr("Views"),
+			color: K.viewsBar,
+			points: bks.map((bucket, i) => ({
+				x: bucket.getTime(),
+				y: s.views[i]
+			}))
+		}, {
+			name: tr("Visitors"),
+			color: K.accent,
+			points: bks.map((bucket, i) => ({
+				x: bucket.getTime(),
+				y: s.visitors[i]
+			}))
+		}]
+	}));
+}
+function Breakdown(props) {
+	const rows = props.rows;
+	return C("Column", {
+		gap: 4,
+		key: props.k
+	}, C("Row", {
+		fontSize: 12,
+		fontWeight: 500,
+		textColor: K.faint,
+		padding: [
+			0,
+			0,
+			2,
+			0
+		]
+	}, TX(props.title, { grow: 1 }), TX(props.unit)), props.loading ? [
+		0,
+		1,
+		2
+	].map((i) => C("Row", {
+		key: i,
+		height: 26,
+		alignItems: "center"
+	}, skeleton(160 - i * 36, 10))) : !rows || rows.length === 0 ? TX(tr("Nothing in this range"), {
+		fontSize: 12,
+		textColor: K.faint,
+		padding: [4, 0]
+	}) : rows.map((m, i) => {
+		const top = Math.max(Number(rows[0].y) || 0, 1);
+		const share = Math.max(0, Math.min(100, (Number(m.y) || 0) / top * 100));
+		return C("Box", {
+			key: i,
+			height: 26
+		}, C("Box", {
+			absolute: true,
+			top: 0,
+			bottom: 0,
+			left: 0,
+			widthPercent: share,
+			radius: 5,
+			background: K.accent,
+			opacity: .1
+		}), C("Row", {
+			fill: true,
+			padding: [0, 8],
+			gap: 8,
+			alignItems: "center",
+			fontSize: 12
+		}, TX(pathLabel(props.kind, m.x), {
+			singleLine: true,
+			minWidth: 0,
+			grow: 1,
+			shrink: 1,
+			tooltip: String(m.x)
+		}), TX(count(m.y), {
+			fontFeatures: "tnum",
+			textColor: K.muted,
+			noWrap: true
+		})));
+	}));
+}
+function AlertRow(props) {
+	return props.err ? C("Row", {
+		gap: 6,
+		alignItems: "center",
+		fontSize: 12,
+		textColor: K.muted
+	}, C(IconEl, {
+		name: ICON.alert,
+		size: 14,
+		color: K.down
+	}), TX(errorText(props.err), { grow: 1 })) : null;
+}
+var BREAKDOWNS = [
+	{
+		k: "pages",
+		title: "Pages",
+		unit: "Views",
+		kind: "path"
+	},
+	{
+		k: "referrers",
+		title: "Referrers",
+		unit: "Sessions",
+		kind: "referrer"
+	},
+	{
+		k: "countries",
+		title: "Countries",
+		unit: "Sessions",
+		kind: "country"
+	}
+];
+function SitePage() {
+	const s = openSiteData.value;
+	if (!s) {
+		back();
+		return null;
+	}
+	const url = dashboardURL(s.id);
+	const g = currentGen();
+	return [
+		C(Header),
+		C("Row", { padding: [
+			0,
+			10,
+			4,
+			8
+		] }, C(TextButton, {
+			k: "back",
+			label: tr("Websites"),
+			name: ICON.back,
+			iconFirst: true,
+			onClick: back
+		}), C("Spacer"), url ? C(TextButton, {
+			k: "open",
+			label: tr("Open in Rybbit"),
+			name: ICON.external,
+			tip: url,
+			onClick: () => $metrix.openURL(url)
+		}) : null),
+		C("Scroll", {
+			key: `detail-${s.id}`,
+			grow: 1,
+			minHeight: 0,
+			fillWidth: true,
+			padding: [
+				4,
+				GUT,
+				GUT,
+				GUT
+			],
+			gap: 18
+		}, C("Column", { gap: 2 }, C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(s.name, {
+			fontSize: 17,
+			fontWeight: 650,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}), C(Live, {
+			n: s.active,
+			long: true
+		})), s.domain ? TX(s.domain, {
+			fontSize: 12,
+			textColor: K.muted,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}) : null), C(AlertRow, { err: s.err }), !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
+			k: b.k,
+			title: tr(b.title),
+			unit: tr(b.unit),
+			kind: b.kind,
+			rows: s[b.k],
+			loading: s.detailGen === g && s[b.k] === null && !s.detailErr
+		})))
+	];
+}
+function Mark(props) {
+	return C("Column", {
+		width: 44,
+		height: 44,
+		radius: 11,
+		background: "surfaceHover",
+		center: true,
+		alignSelf: "start",
+		...props
+	}, C(IconEl, {
+		svg: BRAND,
+		size: 30,
+		color: "text"
+	}));
+}
+var section = (title, children) => C("Column", {
+	gap: 10,
+	shrink: 0,
+	key: title || "top"
+}, title ? TX(title, {
+	fontSize: 11,
+	fontWeight: 500,
+	textColor: K.faint
+}) : null, ...children);
+function SettingsPage() {
+	const connected = configured();
+	const all = ordered.value;
+	const mode = cfg.value.customOrder ? 1 : 0;
+	return [connected ? C("Row", { padding: [
+		12,
+		12,
+		4,
+		8
+	] }, C(TextButton, {
+		k: "back",
+		label: tr("Websites"),
+		name: ICON.back,
+		iconFirst: true,
+		onClick: back
+	})) : null, C("Scroll", {
+		key: "settings",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			connected ? 4 : 28,
+			GUT,
+			GUT,
+			GUT
+		]
+	}, C("Column", {
+		gap: 20,
+		shrink: 0,
+		fillWidth: true,
+		minWidth: 0
+	}, C("Column", { gap: 4 }, connected ? TX(tr("Settings"), {
+		fontSize: 17,
+		fontWeight: 650
+	}) : [
+		C(Mark, { margin: [
+			0,
+			0,
+			12,
+			0
+		] }),
+		TX(tr("Connect to Rybbit"), {
+			fontSize: 17,
+			fontWeight: 650
+		}),
+		TX(tr("Set the API endpoint and a personal API key in this dashboard's inputs."), {
+			fontSize: 12,
+			textColor: K.muted,
+			lineHeight: 1.4
+		})
+	]), section(tr("Notifications"), [
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Live visitor alerts"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notify-enabled",
+			label: tr("Notify when live visitors exceed the threshold"),
+			shrink: 0,
+			value: cfg.value.notifyEnabled,
+			onChange: (value) => patchCfg({ notifyEnabled: value })
+		})),
+		TX(tr("Visitor threshold"), {
+			fontSize: 12,
+			textColor: K.muted
+		}),
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, C("TextInput", {
+			key: "notify-threshold",
+			label: tr("Visitor threshold"),
+			placeholder: "100",
+			value: notifyDraft.value,
+			grow: 1,
+			shrink: 1,
+			minWidth: 0,
+			onChange: (value) => {
+				notifyDraft.value = String(value);
+				notifyError.value = "";
+			},
+			onSubmit: (value) => saveThreshold(value)
+		}), C("Button", {
+			key: "notify-save",
+			shrink: 0,
+			onClick: () => saveThreshold()
+		}, TX(tr("Save")))),
+		notifyError.value ? TX(notifyError.value, {
+			fontSize: 12,
+			textColor: K.down
+		}) : null,
+		TX(tr("Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise."), {
+			fontSize: 12,
+			textColor: K.muted,
+			lineHeight: 1.4
+		})
+	]), connected && sites.value.length > 0 ? section(tr("Websites"), [
+		C("Segmented", {
+			key: "order-mode",
+			items: [{
+				label: tr("Most visitors first"),
+				value: "visitors"
+			}, {
+				label: tr("Your order"),
+				value: "custom"
+			}],
+			value: mode ? "custom" : "visitors",
+			label: tr("Order"),
+			alignSelf: "start",
+			onChange: (value) => setCustomOrder(value === "custom")
+		}),
+		TX(tr("Drag websites to put them in your order, here or in the list."), {
+			fontSize: 11,
+			textColor: K.muted
+		}),
+		C("Column", {
+			height: all.length * 48,
+			shrink: 0,
+			fillWidth: true,
+			minWidth: 0
+		}, C("List", {
+			key: "all-sites",
+			margin: [0, -6],
+			label: tr("Websites"),
+			grow: 1,
+			minHeight: 0,
+			onReorder: (rows, to) => setOrder(moveRows(all, rows, to))
+		}, all.map((s) => C("Row", {
+			key: s.id,
+			gap: 8,
+			height: 48,
+			shrink: 0,
+			padding: [0, 6],
+			radius: 8,
+			alignItems: "center",
+			cursor: "grab"
+		}, C(IconEl, {
+			name: ICON.grip,
+			size: 14,
+			color: K.faint
+		}), C("Column", {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0,
+			gap: 1
+		}, TX(s.name, {
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}), TX(s.domain || "—", {
+			tooltip: s.domain || "—",
+			fontSize: 12,
+			textColor: K.muted,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		})), C("Switch", {
+			value: !cfg.value.hidden.includes(s.id),
+			label: fill(tr("Show {name}"), { name: s.name }),
+			onChange: () => toggleHidden(s.id)
+		})))))
+	]) : null))];
+}
+function App() {
+	if (page.value === "settings") return C(SettingsPage);
+	if (page.value === "site" && openSiteData.value) return C(SitePage);
+	return C(ListPage);
+}
+function panelTree() {
+	const children = renderRootChildren(h(App, null));
+	if (children.length === 0) children.push({
+		type: "Text",
+		props: { padding: 16 },
+		children: [tr("Loading Rybbit…")]
+	});
+	return {
+		type: "Column",
+		props: {
+			fontSize: 13,
+			textColor: K.text,
+			preferredWidth: PANEL_W,
+			fill: true,
+			minWidth: 0,
+			minHeight: 0,
+			safeArea: true,
+			gap: 0,
+			shortcuts: {
+				"CmdOrCtrl+R": () => {
+					if (configured()) launchRefresh();
+				},
+				"CmdOrCtrl+1": () => {
+					if (configured()) setRange(0);
+				},
+				"CmdOrCtrl+2": () => {
+					if (configured()) setRange(1);
+				},
+				"CmdOrCtrl+3": () => {
+					if (configured()) setRange(2);
+				},
+				"CmdOrCtrl+4": () => {
+					if (configured()) setRange(3);
+				},
+				"CmdOrCtrl+,": () => {
+					if (configured()) page.value = "settings";
+				},
+				Escape: () => {
+					if (configured() && page.value !== "sites") back();
+				}
+			}
+		},
+		children
+	};
+}
+function widgetData() {
+	const list = visible.value;
+	const [cur, prev, visitors] = totals.value;
+	return {
+		title: list.length === 1 ? list[0].domain || list[0].name || "Rybbit" : list.length > 1 ? fill(tr("{n} websites"), { n: list.length }) : "Rybbit",
+		label: list.length > 1 ? tr("Visitors · sum") : "",
+		ready: configured() && list.length > 0 && list.every((s) => Number.isFinite(s.cur.pageviews) && Number.isFinite(s.cur.visitors) && Number.isFinite(s.cur.visits)),
+		message: !configured() ? tr("Open Rybbit to configure your websites.") : listErr.value || (list.some((s) => s.err) ? tr("Couldn't load statistics. Open the dashboard to retry.") : loading.value > 0 ? tr("Loading websites…") : tr("No websites to show. Open the dashboard to choose websites.")),
+		metrics: metricCells({
+			cur,
+			prev
+		}).slice(0, 4),
+		values: visitors,
+		chart: "area",
+		live: liveTotal.value,
+		ranks: list.filter((s) => Number.isFinite(s.cur.visitors)).map((s) => ({
+			x: s.domain || s.name,
+			y: s.cur.visitors ?? 0
+		})).sort((a, b) => b.y - a.y),
+		rankTitle: tr("Websites"),
+		rankUnit: tr("Visitors")
+	};
+}
+function widgetNode(type, props = {}, ...children) {
+	const flat = [];
+	const push = (items) => {
+		for (const item of items) if (Array.isArray(item)) push(item);
+		else if (item !== null && item !== void 0 && item !== false) flat.push(item);
+	};
+	push(children);
+	return {
+		type,
+		props,
+		children: flat
+	};
+}
+var widgetText = (text, props = {}) => widgetNode("Text", {
+	fontSize: 12,
+	...props
+}, String(text));
+function widgetDelta(metric) {
+	const [fraction, comparable] = change(metric.cur, metric.prev);
+	if (!comparable) return widgetText(metric.cur === 0 ? "—" : tr("new"), {
+		fontSize: 11,
+		color: "secondary"
+	});
+	if (Math.abs(fraction) < .005) return widgetText("0%", {
+		fontSize: 11,
+		color: "secondary"
+	});
+	const good = fraction > 0 !== Boolean(metric.worse);
+	return widgetText(`${fraction > 0 ? "↑ " : "↓ "}${percent(Math.abs(fraction))}`, {
+		fontSize: 11,
+		fontWeight: 500,
+		color: good ? "success" : "error"
+	});
+}
+var widgetPrimary = (metric, label, size) => widgetNode("Column", { gap: 2 }, widgetText(metric.value, {
+	fontSize: size,
+	fontWeight: 700,
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 6,
+	alignItems: "center"
+}, widgetText(label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetMetric = (metric) => widgetNode("Column", { gap: 2 }, widgetText(metric.label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 5,
+	alignItems: "center"
+}, widgetText(metric.value, {
+	fontSize: 15,
+	fontWeight: 600,
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetLive = (n) => Number.isFinite(n) ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}`, {
+	fontSize: 11,
+	fontWeight: 500,
+	color: n > 0 ? "success" : "secondary",
+	maxLines: 1
+}) : null;
+function widgetTrend(values, type, height) {
+	if (!values || values.length < 2) return null;
+	const step = Math.ceil(values.length / 60);
+	const points = [];
+	for (let i = 0; i < values.length; i += step) points.push(values.slice(i, i + step).reduce((a, b) => a + (b || 0), 0));
+	return widgetNode("Chart", {
+		type,
+		...height ? { height } : {},
+		series: [{
+			color: Math.max(...points) > 0 ? "accent" : "secondary",
+			points
+		}]
+	});
+}
+var widgetRanks = (title, unit, rows) => widgetNode("Column", { gap: 7 }, widgetNode("Row", { gap: 6 }, widgetText(title, {
+	fontSize: 11,
+	fontWeight: 600,
+	color: "secondary"
+}), widgetNode("Spacer"), widgetText(unit, {
+	fontSize: 11,
+	color: "secondary"
+})), rows.slice(0, 3).map((row) => widgetNode("Row", { gap: 8 }, widgetText(row.x || "/", { maxLines: 1 }), widgetNode("Spacer"), widgetText(count(row.y), { fontWeight: 600 }))));
+function widgetSummary(family, d) {
+	const windows = $metrix.platform === "windows";
+	const heading = widgetNode("Row", {
+		gap: 6,
+		alignItems: "center"
+	}, widgetNode("Icon", {
+		svg: BRAND,
+		size: 14
+	}), widgetText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetNode("Spacer"), widgetText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		fontWeight: 600,
+		color: "secondary"
+	}));
+	if (!d.ready) return widgetNode("Column", { gap: 0 }, heading, widgetNode("Spacer"), widgetText(d.message, {
+		color: "secondary",
+		textAlign: "center"
+	}), widgetNode("Spacer"));
+	const [first, ...rest] = d.metrics;
+	const label = d.label || first.label;
+	const live = widgetLive(d.live);
+	const metrics = (list, cell) => widgetNode("Grid", {
+		columns: windows ? Math.max(1, Math.min(3, list.length)) : 3,
+		gap: 12
+	}, list.map(cell));
+	if (windows && family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Row", {
+		gap: 12,
+		alignItems: "center"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 112
+	}, widgetPrimary(first, label, 28), live), widgetTrend(d.values, d.chart)));
+	if (family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Column", { gap: 3 }, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart));
+	if (family === "medium" && !windows) return widgetNode("Column", { gap: 10 }, heading, widgetNode("Row", {
+		gap: 16,
+		alignItems: "end"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 124
+	}, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart)), metrics(rest.slice(0, 3), (m) => widgetNode("Column", { gap: 1 }, widgetText(m.value, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetText(m.label, {
+		fontSize: 11,
+		color: "secondary",
+		maxLines: 1
+	}))));
+	return widgetNode("Column", { gap: 12 }, heading, widgetNode("Row", {
+		gap: 8,
+		alignItems: "end"
+	}, widgetPrimary(first, label, 34), widgetNode("Spacer"), live), widgetTrend(d.values, d.chart), metrics(rest.slice(0, family === "medium" ? 3 : 6), widgetMetric), family === "large" && d.ranks.length > 1 ? widgetNode("Column", { gap: 10 }, widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)) : null);
+}
+var notchText = (text, props) => widgetNode("Text", {
+	fontSize: 12,
+	singleLine: true,
+	...props
+}, String(text));
+var notchMark = (size) => widgetNode("Icon", {
+	svg: BRAND,
+	width: size,
+	height: size,
+	fontSize: size,
+	textColor: "text"
+});
+function notchExpanded(d, live) {
+	if (!d.ready) return widgetNode("Column", {
+		padding: [16, 12],
+		fillWidth: true,
+		alignItems: "center"
+	}, notchText(d.message, {
+		textColor: K.muted,
+		textAlign: "center",
+		singleLine: false
+	}));
+	return widgetNode("Column", {
+		gap: 12,
+		padding: [10, 14],
+		fillWidth: true
+	}, widgetNode("Row", {
+		gap: 8,
+		alignItems: "center",
+		fillWidth: true
+	}, notchText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), live === null ? null : notchText(fill(tr("{n} online"), { n: count(live) }), {
+		fontSize: 11,
+		textColor: live > 0 ? K.up : K.muted
+	}), notchText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		textColor: K.muted
+	})), widgetNode("Grid", {
+		columns: 3,
+		gapX: 12,
+		gapY: 8,
+		fillWidth: true
+	}, d.metrics.slice(0, 3).map((m) => widgetNode("Column", {
+		gap: 1,
+		minWidth: 0
+	}, notchText(m.value, {
+		fontSize: 17,
+		fontWeight: 650,
+		fontFeatures: "tnum"
+	}), notchText(m.label, {
+		fontSize: 11,
+		textColor: K.muted
+	})))), d.values.length > 1 ? widgetNode("Chart", {
+		type: d.chart,
+		height: 56,
+		fillWidth: true,
+		axes: false,
+		grid: false,
+		hover: false,
+		appear: false,
+		series: [{
+			name: d.metrics[0].label,
+			color: K.accent,
+			points: d.values.map((y, x) => ({
+				x,
+				y: y || 0
+			}))
+		}]
+	}) : null);
+}
+function notchTree(d) {
+	const live = Number.isFinite(d.live) ? d.live : null;
+	return {
+		compact: {
+			leading: notchMark(16),
+			trailing: live === null ? null : notchText(count(live), {
+				fontWeight: 650,
+				fontFeatures: "tnum",
+				textColor: live > 0 ? K.up : "text"
+			})
+		},
+		minimal: notchMark(15),
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+	};
+}
+function trayTree() {
+	const live = liveTotal.value;
+	const failed = configured() && Boolean(listErr.value) && sites.value.length === 0;
+	const ready = configured() && sites.value.length > 0;
+	const title = ready ? String(live) : "";
+	const tooltip = ready ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live }) : "Rybbit";
+	return {
+		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
+		iconTemplate: true,
+		title,
+		tooltip,
+		error: failed ? listErr.value : "",
+		menu: [{
+			label: tr("Open Rybbit"),
+			onClick: () => $metrix.togglePanel()
+		}, {
+			label: tr("Refresh"),
+			onClick: launchRefresh
+		}]
+	};
+}
+// src/index.ts
+var activeTimer = null;
+async function scheduled(env) {
+	initEndpoints(env);
+	if (activeTimer === null) activeTimer = setInterval(() => launch(refreshActive()), 6e4);
+	if (!env.reason || env.reason === "initial") await refresh();
+	else launchRefresh();
+}
+function render(env) {
+	initEndpoints(env);
+	const data = widgetData();
+	return {
+		tray: trayTree(),
+		panel: panelTree(),
+		notch: notchTree(data),
+		widget: {
+			small: widgetSummary("small", data),
+			medium: widgetSummary("medium", data),
+			large: widgetSummary("large", data)
+		}
+	};
+}
+async function event(name, payload) {
+	if (name === "lifecycle" && payload?.type === "start") {
+		await initLocale();
+		return;
+	}
+	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {
+		back();
+		await $metrix.panel?.open().catch(() => {});
+		return;
+	}
+	if (name === "lifecycle" && payload?.type === "expand" && configured() && stale() && loading.value === 0) launchRefresh();
+}
+var src_default = {
+	scheduled,
+	render,
+	event
+};
+export { src_default as default, event, render, scheduled };
+
+]]></script>
+</bar>
