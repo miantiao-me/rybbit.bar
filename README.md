@@ -4,6 +4,10 @@ English | [简体中文](README.zh-CN.md)
 
 Monitor live visitors, website traffic trends, and per-site breakdowns across your [Rybbit Analytics](https://rybbit.io/) Cloud or self-hosted organizations directly from [Metrix.Bar](https://metrix.bar/).
 
+|                                                                                                                          Overview                                                                                                                          |                                                                                                                      Website Detail                                                                                                                       |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-light.webp" /><img alt="Rybbit websites overview" src="docs/overview-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/detail-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/detail-light.webp" /><img alt="Rybbit website metrics detail" src="docs/detail-light.webp" /></picture> |
+
 ## What You Can Do
 
 - **Keep live visitors in your menu bar and notch**: See the live visitor count across visible websites at a glance in the menu bar and Dynamic Island / notch, or expand the notch to check headline metrics and trends.

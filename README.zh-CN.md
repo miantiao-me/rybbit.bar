@@ -4,6 +4,10 @@
 
 在 [Metrix.Bar](https://metrix.bar/) 菜单栏、刘海屏与桌面小组件中随时监控 [Rybbit Analytics](https://rybbit.io/)（云端或自托管）下全部组织与网站的实时在线访客和流量趋势。
 
+|                                                                                                                           站点总览                                                                                                                           |                                                                                                                       单站详情                                                                                                                       |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-zh-light.webp" /><img alt="Rybbit 多站点总览" src="docs/overview-zh-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/detail-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/detail-zh-light.webp" /><img alt="Rybbit 单站详情" src="docs/detail-zh-light.webp" /></picture> |
+
 ## 可以帮你做什么
 
 - **菜单栏与刘海屏常驻实时在线人数**：一眼查看所有可见网站的实时访客总和，悬停展开刘海屏即可预览核心指标与趋势图。
