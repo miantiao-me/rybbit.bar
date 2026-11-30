@@ -3,6 +3,7 @@
   "version": "1.3.0",
   "private": true,
   "description": "Monitor website traffic and live visitors with Rybbit Analytics in Metrix.Bar.",
+  "homepage": "https://github.com/miantiao-me/rybbit.bar",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

@@ -21,32 +21,21 @@
 1. 需要 **Metrix.Bar 0.3.0+**。下载 [rybbit.bar](dist/rybbit.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 在 Rybbit 用户设置中生成具有 `analytics:read` 权限的个人 API 密钥。
 3. 打开 Metrix.Bar 中的看板设置并填写：
-   - **API 端点**（`baseURL`）：Rybbit Cloud 填 `https://app.rybbit.io`，自托管填写实例源地址（会自动追加 `/api`）。
-   - **个人 API 密钥**（`apiKey`）：Rybbit 个人 API 密钥（安全保存在系统钥匙串中）。
+   - **API 端点**：Rybbit Cloud 填 `https://app.rybbit.io`，自托管填写你的实例地址。
+   - **个人 API 密钥**：Rybbit 个人 API 密钥（安全保存在系统钥匙串中）。
 
 ## 设置项
 
 | 设置项            | 默认值                  | 说明                                                    |
 | ----------------- | ----------------------- | ------------------------------------------------------- |
-| **API 端点**      | `https://app.rybbit.io` | Rybbit Cloud 或自托管实例的源地址                       |
+| **API 端点**      | `https://app.rybbit.io` | Rybbit Cloud 或自托管实例地址                           |
 | **个人 API 密钥** | _必填_                  | 具备 `analytics:read` 权限的个人 API 密钥，存系统钥匙串 |
 
 ## 隐私与权限
 
-- **密钥仅存本地**：个人 API 密钥保存在系统钥匙串中，仅通过 `Authorization: Bearer` 发送给你配置的 API 端点，展示错误时不会泄露原始响应或密钥内容。
-- **网络范围**：仅连接你配置的 `API 端点`、`https://app.rybbit.io` 与 `https://esm.sh`（供 Metrix.Bar 缓存运行时依赖）。
+- **密钥仅存本地**：个人 API 密钥保存在系统钥匙串中，仅发送给你配置的 **API 端点**，不会在错误提示中泄露。
+- **网络范围**：仅连接你配置的 **API 端点**。
 - **通知与外部链接**：仅在开启提醒且实时访客超过阈值时发送静默通知，仅在点击“在 Rybbit 中打开”时于浏览器打开对应网站页面。
-
-## 开发
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-构建产物输出至 `dist/rybbit.bar`。
 
 ## 许可证
 
