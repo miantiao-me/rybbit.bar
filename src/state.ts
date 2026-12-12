@@ -9,9 +9,20 @@ import {
   type SiteStats,
 } from "./format.ts";
 import { fill, tr } from "./i18n.ts";
-import type { MetrixEnv } from "./metrix.d.ts";
+import type { MetrixEnv, OpenMode } from "./metrix.d.ts";
 
 export type Page = "sites" | "site" | "settings";
+export type TrayStyle = "sparkline" | "compact" | "classic";
+
+export interface ActiveSpike {
+  id: string;
+  live: number;
+  threshold: number;
+  expiresAt: number;
+  siteId: string;
+  siteName: string;
+  topPath: string;
+}
 
 export interface BreakdownRow {
   x: string;
@@ -53,6 +64,9 @@ export interface StoredConfig {
   customOrder: boolean;
   notifyEnabled: boolean;
   notifyThreshold: number;
+  trayStyle: TrayStyle;
+  notchSpikeAlert: boolean;
+  notchSpikeExpand: boolean;
 }
 
 export interface TotalsStats {
@@ -141,6 +155,9 @@ function loadConfig(): StoredConfig {
     customOrder: false,
     notifyEnabled: false,
     notifyThreshold: 100,
+    trayStyle: "sparkline",
+    notchSpikeAlert: true,
+    notchSpikeExpand: false,
   };
   try {
     const parsed = JSON.parse(localStorage.getItem("rybbit.cfg") || "{}") as Partial<StoredConfig>;
@@ -156,10 +173,81 @@ function loadConfig(): StoredConfig {
   if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) {
     base.notifyThreshold = 100;
   }
+  if (
+    base.trayStyle !== "sparkline" &&
+    base.trayStyle !== "compact" &&
+    base.trayStyle !== "classic"
+  ) {
+    base.trayStyle = "sparkline";
+  }
+  base.notchSpikeAlert = base.notchSpikeAlert !== false;
+  base.notchSpikeExpand = base.notchSpikeExpand === true;
   return base;
 }
 
 export const cfg = signal<StoredConfig>(loadConfig());
+
+export const canTrayContent = signal(false);
+export const canTrayContentIcon = signal(false);
+export const canNotchActivity = signal(false);
+export const canNotchSetState = signal(false);
+export const canOpenSettings = signal(false);
+export const canOpenMode = signal(false);
+
+export const openMode = signal<OpenMode>("flyout");
+export const isWideWindow = computed(
+  () => openMode.value === "window" || openMode.value === "fullscreen",
+);
+
+export const activeSpike = signal<ActiveSpike | null>(null);
+
+export async function initCapabilities(): Promise<void> {
+  if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") return;
+  const check = async (name: string): Promise<boolean> => {
+    try {
+      return Boolean(await $metrix.caniuse?.(name));
+    } catch {
+      return false;
+    }
+  };
+  const [trayContent, trayIcon, notchAct, notchState, settingsOpen, panelMode] = await Promise.all([
+    check("render.tray.content"),
+    check("render.tray.content.icon"),
+    check("render.notch.activity"),
+    check("notch.setState"),
+    check("settings.open"),
+    check("render.panel.openMode"),
+  ]);
+  batch(() => {
+    canTrayContent.value = trayContent;
+    canTrayContentIcon.value = trayIcon;
+    canNotchActivity.value = notchAct;
+    canNotchSetState.value = notchState;
+    canOpenSettings.value = settingsOpen;
+    canOpenMode.value = panelMode;
+  });
+  $metrix.invalidate();
+}
+
+export function updateOpenMode(env?: MetrixEnv): void {
+  const next = env?.openMode;
+  if (next === "flyout" || next === "dialog" || next === "window" || next === "fullscreen") {
+    if (openMode.value !== next) openMode.value = next;
+  }
+}
+
+export function openHostSettings(): void {
+  try {
+    $metrix.settings?.open?.({ section: "inputs" });
+  } catch {
+    // Ignore unsupported host settings calls.
+  }
+}
+
+export function dismissSpike(): void {
+  activeSpike.value = null;
+  $metrix.invalidate();
+}
 
 function saveCfg(): void {
   try {
@@ -175,6 +263,7 @@ let alertLatched = false;
 function resetAlert(): void {
   alertRevision++;
   alertLatched = false;
+  activeSpike.value = null;
 }
 
 export const notifyDraft = signal(String(cfg.value.notifyThreshold));
@@ -185,10 +274,14 @@ export function patchCfg(patch: Partial<StoredConfig>): void {
   const next: StoredConfig = { ...old, ...patch };
   if (
     old.notifyEnabled !== next.notifyEnabled ||
+    old.notchSpikeAlert !== next.notchSpikeAlert ||
     old.notifyThreshold !== next.notifyThreshold ||
     !sameIDs(old.hidden, next.hidden)
   ) {
     resetAlert();
+  }
+  if (!next.notchSpikeAlert) {
+    activeSpike.value = null;
   }
   cfg.value = next;
   saveCfg();
@@ -269,6 +362,7 @@ export function initEndpoints(env?: MetrixEnv): void {
     resetAlert();
     abortRequests();
     rangeCache.clear();
+    hourlyBySite.value = new Map();
     activeRequest = null;
     batch(() => {
       loading.value = 0;
@@ -574,6 +668,29 @@ export const totals = computed<[TotalsStats, TotalsStats, number[], number, bool
   return [cur, prev, visitors ?? [], active, loaded];
 });
 
+const hourlyBySite = signal(new Map<string, number[]>());
+export const sparkline24h = computed(() => {
+  const lines = visible.value.map((site) => hourlyBySite.value.get(site.id));
+  if (!lines.length || lines.some((line) => !line)) return [];
+  return lines[0]!.map((_, i) => lines.reduce((sum, line) => sum + line![i], 0));
+});
+
+async function hourlyVisitors(signal: AbortSignal): Promise<Map<string, number[]>> {
+  const result = new Map<string, number[]>();
+  const [from, to, buckets] = spanWindow(SPANS[0], new Date());
+  await Promise.all(
+    sites.value.map(async (site) => {
+      if (cfg.value.range === 0) {
+        if (site.seriesAvailable) result.set(site.id, site.visitors);
+      } else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
+        const series = await apiSeries(site.id, from, to, "hour", signal).catch(() => null);
+        if (series) result.set(site.id, bucketize(series[1], buckets, true));
+      }
+    }),
+  );
+  return result;
+}
+
 export const liveTotal = computed<number>(() => visible.value.reduce((n, s) => n + s.active, 0));
 
 function alertBatch(g: number, revision: number, list: readonly SiteRecord[]): AlertBatch {
@@ -592,7 +709,7 @@ function evaluateAlert(
   if (
     alert.g !== gen ||
     alert.revision !== alertRevision ||
-    !cfg.value.notifyEnabled ||
+    (!cfg.value.notifyEnabled && !(cfg.value.notchSpikeAlert && canNotchActivity.value)) ||
     !sameIDs(
       alert.ids,
       sites.value.map((s) => s.id),
@@ -602,18 +719,68 @@ function evaluateAlert(
     return;
   }
   let total = 0;
+  let topSiteId = alert.visible[0];
+  let topSiteActive = -1;
   for (const id of alert.visible) {
     const result = results.find((r) => r && r.id === id);
     if (!result || result.active === null) return;
     total += result.active;
+    if (result.active > topSiteActive) {
+      topSiteActive = result.active;
+      topSiteId = id;
+    }
   }
   if (total <= cfg.value.notifyThreshold) {
     alertLatched = false;
+    if (activeSpike.value) {
+      activeSpike.value = null;
+      $metrix.invalidate();
+    }
     return;
   }
-  if (alertLatched) return;
+  if (alertLatched) {
+    if (activeSpike.value) {
+      const topSite = siteById(topSiteId);
+      activeSpike.value = {
+        ...activeSpike.value,
+        live: total,
+        siteId: topSiteId,
+        siteName: topSite?.domain || topSite?.name || activeSpike.value.siteName,
+      };
+    }
+    return;
+  }
   alertLatched = true;
-  if (typeof Notification !== "function") return;
+  if (cfg.value.notchSpikeAlert && canNotchActivity.value) {
+    const topSite = siteById(topSiteId);
+    const spikeId = `spike-${Date.now()}`;
+    const spike: ActiveSpike = {
+      id: spikeId,
+      live: total,
+      threshold: cfg.value.notifyThreshold,
+      expiresAt: Date.now() + 15 * 60_000,
+      siteId: topSiteId,
+      siteName: topSite?.domain || topSite?.name || topSiteId,
+      topPath: "",
+    };
+    activeSpike.value = spike;
+    if (cfg.value.notchSpikeExpand && canNotchSetState.value) {
+      void $metrix.notch?.setState?.("expanded", { durationMs: 8000 })?.catch(() => {});
+    }
+    const ctrl = new AbortController();
+    const now = Date.now();
+    void apiMetrics(topSiteId, "path", now - 3_600_000, now, 1, ctrl.signal)
+      .then((rows) => {
+        if (alert.g !== gen || activeSpike.value?.id !== spikeId) return;
+        const first = rows[0]?.x;
+        if (first) {
+          activeSpike.value = { ...activeSpike.value, topPath: first };
+          $metrix.invalidate();
+        }
+      })
+      .catch(() => {});
+  }
+  if (!cfg.value.notifyEnabled || typeof Notification !== "function") return;
   const body = fill(tr("Above {threshold} across {n} visible websites."), {
     threshold: cfg.value.notifyThreshold,
     n: alert.visible.length,
@@ -729,8 +896,11 @@ export async function refresh(knownSites = false): Promise<void> {
       Promise.all(list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal))),
       detail,
     ]);
+    if (g !== gen) return;
     evaluateAlert(batchAlert, results);
+    const hourly = await hourlyVisitors(signal);
     if (g === gen) {
+      hourlyBySite.value = hourly;
       if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) {
         loadedAt.value = Date.now();
       }

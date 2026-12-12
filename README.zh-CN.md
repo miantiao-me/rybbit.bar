@@ -18,7 +18,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.3.0+**。下载 [rybbit.bar](dist/rybbit.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.4.1+**。下载 [rybbit.bar](dist/rybbit.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 在 Rybbit 用户设置中生成具有 `analytics:read` 权限的个人 API 密钥。
 3. 打开 Metrix.Bar 中的看板设置并填写：
    - **API 端点**：Rybbit Cloud 填 `https://app.rybbit.io`，自托管填写你的实例地址。

@@ -15,12 +15,20 @@ import {
 import { fill, tr } from "./i18n.ts";
 import { BRAND, ICON } from "./icons.ts";
 import {
+  activeSpike,
   back,
   buckets,
+  canNotchActivity,
+  canNotchSetState,
+  canOpenSettings,
+  canTrayContent,
+  canTrayContentIcon,
   cfg,
   configured,
   currentGen,
   dashboardURL,
+  dismissSpike,
+  isWideWindow,
   launchRefresh,
   listErr,
   liveTotal,
@@ -28,6 +36,7 @@ import {
   moveRows,
   notifyDraft,
   notifyError,
+  openHostSettings,
   openSite,
   openSiteData,
   ordered,
@@ -39,11 +48,14 @@ import {
   setOrder,
   setRange,
   sites,
+  sparkline24h,
   toggleHidden,
   totals,
   visible,
+  type ActiveSpike,
   type BreakdownRow,
   type SiteRecord,
+  type TrayStyle,
 } from "./state.ts";
 
 const K = {
@@ -559,7 +571,9 @@ function Problem(props: ProblemProps) {
       "Row",
       { gap: 8, margin: [10, 0, 0, 0] },
       listErr.value ? C("Button", { key: "retry", onClick: launchRefresh }, tr("Try again")) : null,
-      C("Button", { key: "open-settings", onClick: showSettings }, tr("Settings")),
+      canOpenSettings.value
+        ? C("Button", { key: "host-settings", onClick: openHostSettings }, tr("Open Settings"))
+        : C("Button", { key: "open-settings", onClick: showSettings }, tr("Settings")),
     ),
   );
 }
@@ -594,47 +608,54 @@ function ListBody() {
           detail: tr("Choose the websites to show in Settings."),
         });
   }
-  return [
-    listErr.value
-      ? C(
-          "Column",
-          { padding: [8, GUT], gap: 4 },
-          TX(listErr.value, { fontSize: 12, textColor: K.muted }),
-          C("Button", { onClick: launchRefresh }, tr("Try again")),
-        )
-      : null,
-    C(Summary),
-    C(
+  const errBanner = listErr.value
+    ? C(
+        "Column",
+        { padding: [8, GUT], gap: 4 },
+        TX(listErr.value, { fontSize: 12, textColor: K.muted }),
+        C("Button", { onClick: launchRefresh }, tr("Try again")),
+      )
+    : null;
+  const listHeader = C(
+    "Row",
+    {
+      padding: [8, GUT, 2, GUT],
+      gap: 2,
+      alignItems: "center",
+      fontSize: 11,
+      fontWeight: 500,
+      textColor: K.faint,
+    },
+    TX(tr("Websites")),
+    C(OrderMenu),
+    C("Spacer"),
+    TX(tr("Visitors")),
+  );
+  const siteList = C(
+    "List",
+    {
+      key: "sites",
+      grow: 1,
+      minHeight: 0,
+      fillWidth: true,
+      padding: [0, 6, 6, 6],
+      label: tr("Websites"),
+      // The host leaves reordering to the dashboard so the saved order
+      // can preserve hidden websites' positions.
+      onReorder: (rows: number[], to: number) => reorderVisible(vis, rows, to),
+    },
+    vis.map((s) => C(SiteRow, { s, key: s.id })),
+  );
+  if (isWideWindow.value) {
+    return C(
       "Row",
-      {
-        padding: [8, GUT, 2, GUT],
-        gap: 2,
-        alignItems: "center",
-        fontSize: 11,
-        fontWeight: 500,
-        textColor: K.faint,
-      },
-      TX(tr("Websites")),
-      C(OrderMenu),
-      C("Spacer"),
-      TX(tr("Visitors")),
-    ),
-    C(
-      "List",
-      {
-        key: "sites",
-        grow: 1,
-        minHeight: 0,
-        fillWidth: true,
-        padding: [0, 6, 6, 6],
-        label: tr("Websites"),
-        // The host leaves reordering to the dashboard so the saved order
-        // can preserve hidden websites' positions.
-        onReorder: (rows: number[], to: number) => reorderVisible(vis, rows, to),
-      },
-      vis.map((s) => C(SiteRow, { s, key: s.id })),
-    ),
-  ];
+      { grow: 1, minHeight: 0, fillWidth: true, gap: 0 },
+      C("Column", { width: 320, shrink: 0, gap: 0 }, errBanner, C(Summary)),
+      C("Divider", { orientation: "vertical" }),
+      C("Column", { grow: 1, minWidth: 0, minHeight: 0, gap: 0 }, listHeader, siteList),
+    );
+  }
+  return [errBanner, C(Summary), listHeader, siteList];
 }
 
 function ListPage() {
@@ -858,6 +879,41 @@ function SitePage() {
   }
   const url = dashboardURL(s.id);
   const g = currentGen();
+  const titleBlock = C(
+    "Column",
+    { gap: 2 },
+    C(
+      "Row",
+      { gap: 8, alignItems: "center" },
+      TX(s.name, {
+        fontSize: 17,
+        fontWeight: 650,
+        singleLine: true,
+        minWidth: 0,
+        shrink: 1,
+      }),
+      C(Live, { n: s.active, long: true }),
+    ),
+    s.domain
+      ? TX(s.domain, {
+          fontSize: 12,
+          textColor: K.muted,
+          singleLine: true,
+          minWidth: 0,
+          shrink: 1,
+        })
+      : null,
+  );
+  const breakdownNodes = BREAKDOWNS.map((b) =>
+    C(Breakdown, {
+      k: b.k,
+      title: tr(b.title),
+      unit: tr(b.unit),
+      kind: b.kind,
+      rows: s[b.k],
+      loading: s.detailGen === g && s[b.k] === null && !s.detailErr,
+    }),
+  );
   return [
     C(Header),
     C(
@@ -891,45 +947,33 @@ function SitePage() {
         padding: [4, GUT, GUT, GUT],
         gap: 18,
       },
-      C(
-        "Column",
-        { gap: 2 },
-        C(
-          "Row",
-          { gap: 8, alignItems: "center" },
-          TX(s.name, {
-            fontSize: 17,
-            fontWeight: 650,
-            singleLine: true,
-            minWidth: 0,
-            shrink: 1,
-          }),
-          C(Live, { n: s.active, long: true }),
-        ),
-        s.domain
-          ? TX(s.domain, {
-              fontSize: 12,
-              textColor: K.muted,
-              singleLine: true,
-              minWidth: 0,
-              shrink: 1,
-            })
-          : null,
-      ),
-      C(AlertRow, { err: s.err }),
-      !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
-      s.seriesAvailable ? C(DetailChart, { s }) : null,
-      C(AlertRow, { err: s.detailErr }),
-      ...BREAKDOWNS.map((b) =>
-        C(Breakdown, {
-          k: b.k,
-          title: tr(b.title),
-          unit: tr(b.unit),
-          kind: b.kind,
-          rows: s[b.k],
-          loading: s.detailGen === g && s[b.k] === null && !s.detailErr,
-        }),
-      ),
+      isWideWindow.value
+        ? C(
+            "Row",
+            { gap: 20, alignItems: "start", fillWidth: true },
+            C(
+              "Column",
+              { grow: 1, minWidth: 0, gap: 18 },
+              titleBlock,
+              C(AlertRow, { err: s.err }),
+              !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+              s.seriesAvailable ? C(DetailChart, { s }) : null,
+            ),
+            C(
+              "Column",
+              { width: 300, shrink: 0, gap: 18 },
+              C(AlertRow, { err: s.detailErr }),
+              ...breakdownNodes,
+            ),
+          )
+        : [
+            titleBlock,
+            C(AlertRow, { err: s.err }),
+            !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+            s.seriesAvailable ? C(DetailChart, { s }) : null,
+            C(AlertRow, { err: s.detailErr }),
+            ...breakdownNodes,
+          ],
     ),
   ];
 }
@@ -1006,8 +1050,85 @@ function SettingsPage() {
                   textColor: K.muted,
                   lineHeight: 1.4,
                 }),
+                canOpenSettings.value
+                  ? C(
+                      "Row",
+                      { margin: [8, 0, 0, 0] },
+                      C(
+                        "Button",
+                        {
+                          key: "connect-open-settings",
+                          variant: "primary",
+                          onClick: openHostSettings,
+                        },
+                        TX(tr("Open Settings")),
+                      ),
+                    )
+                  : null,
               ],
         ),
+        connected && canOpenSettings.value
+          ? section(tr("Connection"), [
+              C(
+                "Row",
+                { gap: 8, alignItems: "center" },
+                C(
+                  "Button",
+                  { key: "open-dashboard-inputs", onClick: openHostSettings },
+                  TX(tr("Open Dashboard Inputs")),
+                ),
+              ),
+            ])
+          : null,
+        canTrayContent.value
+          ? section(tr("Menu bar"), [
+              TX(tr("Menu bar style"), { fontSize: 12, textColor: K.muted }),
+              C("Segmented", {
+                key: "tray-style",
+                items: [
+                  { label: tr("Sparkline"), value: "sparkline" },
+                  { label: tr("Compact"), value: "compact" },
+                  { label: tr("Classic"), value: "classic" },
+                ],
+                value: cfg.value.trayStyle,
+                label: tr("Menu bar style"),
+                alignSelf: "start",
+                onChange: (value: string) => {
+                  if (value === "sparkline" || value === "compact" || value === "classic") {
+                    patchCfg({ trayStyle: value as TrayStyle });
+                  }
+                },
+              }),
+            ])
+          : null,
+        section(tr("Notch"), [
+          C(
+            "Row",
+            { gap: 8, alignItems: "center" },
+            TX(tr("Traffic spike alert"), { grow: 1, shrink: 1, minWidth: 0 }),
+            C("Switch", {
+              key: "notch-spike-alert",
+              label: tr("Traffic spike alert"),
+              shrink: 0,
+              value: cfg.value.notchSpikeAlert,
+              onChange: (value: boolean) => patchCfg({ notchSpikeAlert: value }),
+            }),
+          ),
+          canNotchSetState.value
+            ? C(
+                "Row",
+                { gap: 8, alignItems: "center" },
+                TX(tr("Auto-expand Notch on spike"), { grow: 1, shrink: 1, minWidth: 0 }),
+                C("Switch", {
+                  key: "notch-spike-expand",
+                  label: tr("Auto-expand Notch on spike"),
+                  shrink: 0,
+                  value: cfg.value.notchSpikeExpand,
+                  onChange: (value: boolean) => patchCfg({ notchSpikeExpand: value }),
+                }),
+              )
+            : null,
+        ]),
         section(tr("Notifications"), [
           C(
             "Row",
@@ -1146,7 +1267,7 @@ export function panelTree(): TreeNode {
     props: {
       fontSize: 13,
       textColor: K.text,
-      preferredWidth: PANEL_W,
+      preferredWidth: isWideWindow.value ? 760 : PANEL_W,
       fill: true,
       minWidth: 0,
       minHeight: 0,
@@ -1436,7 +1557,44 @@ const notchText = (text: string | number, props?: Record<string, unknown>): Tree
 const notchMark = (size: number): TreeNode =>
   widgetNode("Icon", { svg: BRAND, width: size, height: size, fontSize: size, textColor: "text" });
 
-function notchExpanded(d: WidgetData, live: number | null): TreeNode {
+function notchSpikeBanner(spike: ActiveSpike): TreeNode {
+  return widgetNode(
+    "Row",
+    {
+      gap: 8,
+      padding: [6, 10],
+      radius: 8,
+      background: K.hover,
+      alignItems: "center",
+      fillWidth: true,
+    },
+    widgetNode(
+      "Column",
+      { gap: 1, grow: 1, minWidth: 0 },
+      notchText(`${tr("Traffic spike")} · ${fill(tr("{n} online"), { n: count(spike.live) })}`, {
+        fontSize: 11,
+        fontWeight: 600,
+        textColor: K.up,
+      }),
+      notchText(
+        spike.topPath
+          ? `${fill(tr("Top site: {site}"), { site: spike.siteName })} · ${spike.topPath}`
+          : fill(tr("Top site: {site}"), { site: spike.siteName }),
+        { fontSize: 11, textColor: K.muted },
+      ),
+    ),
+    widgetNode(
+      "Button",
+      {
+        key: "dismiss-spike",
+        onClick: dismissSpike,
+      },
+      tr("Dismiss"),
+    ),
+  );
+}
+
+function notchExpanded(d: WidgetData, live: number | null, spike: ActiveSpike | null): TreeNode {
   if (!d.ready) {
     return widgetNode(
       "Column",
@@ -1447,6 +1605,7 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
   return widgetNode(
     "Column",
     { gap: 12, padding: [10, 14], fillWidth: true },
+    spike ? notchSpikeBanner(spike) : null,
     widgetNode(
       "Row",
       { gap: 8, alignItems: "center", fillWidth: true },
@@ -1496,6 +1655,9 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
 
 export function notchTree(d: WidgetData) {
   const live = Number.isFinite(d.live) ? d.live : null;
+  const rawSpike = activeSpike.value;
+  const spike =
+    rawSpike && cfg.value.notchSpikeAlert && rawSpike.expiresAt > Date.now() ? rawSpike : null;
   return {
     compact: {
       leading: notchMark(16),
@@ -1505,12 +1667,61 @@ export function notchTree(d: WidgetData) {
           : notchText(count(live), {
               fontWeight: 650,
               fontFeatures: "tnum",
-              textColor: live > 0 ? K.up : "text",
+              textColor: spike ? K.down : live > 0 ? K.up : "text",
             }),
     },
     minimal: notchMark(15),
-    expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : undefined,
+    expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live, spike) : undefined,
+    ...(spike && canNotchActivity.value
+      ? { activity: { id: spike.id, expiresAt: spike.expiresAt } }
+      : {}),
   };
+}
+
+function trayContentNode(live: number): TreeNode | undefined {
+  if (!canTrayContent.value || cfg.value.trayStyle === "classic") return undefined;
+  const trend = sparkline24h.value;
+  const showChart = cfg.value.trayStyle === "sparkline" && trend.length >= 2;
+  const liveStr = count(live);
+  const iconW = canTrayContentIcon.value ? 18 : 0;
+  const textW = Math.max(16, liveStr.length * 8 + 4);
+  const chartW = showChart ? 38 : 0;
+  const width = Math.min(240, Math.max(16, iconW + textW + chartW + 12));
+  return widgetNode(
+    "Row",
+    {
+      width,
+      height: 22,
+      gap: 4,
+      paddingX: 4,
+      alignItems: "center",
+    },
+    canTrayContentIcon.value
+      ? widgetNode("Icon", { svg: BRAND, width: 14, height: 14, fontSize: 14 })
+      : null,
+    widgetNode(
+      "Text",
+      {
+        fontSize: 12,
+        fontWeight: 600,
+      },
+      liveStr,
+    ),
+    showChart
+      ? widgetNode("Chart", {
+          type: "area",
+          width: 36,
+          height: 14,
+          strokeWidth: 1.25,
+          series: [
+            {
+              name: "24h",
+              points: trend.map((y, x) => ({ x, y: y || 0 })),
+            },
+          ],
+        })
+      : null,
+  );
 }
 
 export function trayTree() {
@@ -1522,10 +1733,12 @@ export function trayTree() {
   const tooltip = ready
     ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live })
     : "Rybbit";
+  const content = ready ? trayContentNode(live) : undefined;
   return {
     icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
     iconTemplate: true,
     title,
+    ...(content ? { content } : {}),
     tooltip,
     error: failed ? listErr.value : "",
     menu: [

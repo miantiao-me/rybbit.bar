@@ -18,7 +18,7 @@ Monitor live visitors, website traffic trends, and per-site breakdowns across yo
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.3.0+**. Download [rybbit.bar](dist/rybbit.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.1+**. Download [rybbit.bar](dist/rybbit.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Generate a personal API key with `analytics:read` permission in your Rybbit user settings.
 3. Open the dashboard settings in Metrix.Bar and enter:
    - **API Endpoint**: `https://app.rybbit.io` for Rybbit Cloud, or your self-hosted instance URL.

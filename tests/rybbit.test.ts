@@ -598,7 +598,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   await Promise.resolve();
   view = render(env);
   assert.match(collectText(view.panel), /Enter a non-negative whole number\./);
-  assert.equal(findAllNodes(view.panel, (n) => n.type === "Switch").length, 3);
+  assert.equal(findAllNodes(view.panel, (n) => n.type === "Switch").length, 4);
 
   // Lower threshold to 50 and hide Docs: a hidden site's live error must not block visible alerts.
   (thresholdInput.props.onSubmit as (v: string) => void)("50");
@@ -618,4 +618,35 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   assert.equal(host.notices.length, 3);
   assert.equal(host.notices[2].title, "Rybbit · 60 online");
   assert.match(String(host.notices[2].options?.body), /Above 50 across 1 visible websites\./);
+});
+
+test("keeps the tray on 24 hourly points when starting in the 7D range", async () => {
+  const host = setupHost({
+    secret: "rybbit-key",
+    storage: new Map([
+      [
+        "rybbit.cfg",
+        JSON.stringify({
+          range: 1,
+          notifyEnabled: false,
+          notifyThreshold: 1,
+          notchSpikeAlert: true,
+        }),
+      ],
+    ]),
+  });
+  createRybbitFetch();
+  const { event, render, scheduled } = await loadDashboard();
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  Object.assign($metrix, { caniuse: async () => true });
+  await event("lifecycle", { type: "start" });
+  await scheduled(env);
+  const view = render(env);
+  const chart = findNode(view.tray.content, (n) => n.type === "Chart");
+  assert.ok(chart);
+  const series = chart.props.series as { points: unknown[] }[];
+  assert.equal(series[0].points.length, 24);
+  assert.ok(view.notch.activity);
+  assert.equal(host.notices.length, 0);
+  assert.equal(activeIntervals.length, 0);
 });

@@ -1,7 +1,10 @@
+export type OpenMode = "flyout" | "dialog" | "window" | "fullscreen";
+
 export interface MetrixEnv {
   id?: string;
   title?: string;
   reason?: string;
+  openMode?: OpenMode;
   inputs?: Record<string, unknown>;
 }
 
@@ -22,6 +25,12 @@ declare global {
     outputs?(): { notch?: string };
     panel?: {
       open(): Promise<unknown>;
+    };
+    notch?: {
+      setState?(state: "expanded" | "collapsed", opts?: { durationMs?: number }): Promise<unknown>;
+    };
+    settings?: {
+      open?(opts?: { section?: string }): void;
     };
     caniuse?(name: string): Promise<boolean>;
     system?(command: "app.locale"): Promise<string>;

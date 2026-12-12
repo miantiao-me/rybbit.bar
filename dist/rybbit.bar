@@ -1,15 +1,16 @@
-<bar protocol-version="0" min-app-version="0.3.0"
+<bar protocol-version="0" min-app-version="0.4.1"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.3.0"
+     version="1.4.0"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjMuMzMgMjYzLjMzIj4KICAKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLCA0NC45KSI+CiAgICA8Zz4KICAgICAgPHBvbHlnb24gZmlsbD0iY3VycmVudENvbG9yIiBwb2ludHM9IjE4MS4yOCAxNzEuMiAyMjcuMjEgMTIzLjk2IDI2MS4xNSAxNzEuMiAxODEuMjggMTcxLjIiLz4KICAgICAgPHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjYxLjE1LDg5LjA1TDIwNi42NCwyLjMzbC0zMy4yMiwxNy43NS0zNC42MS03LjRjMi44OCw1LjU2LDQuNTYsMTIuMTEsNC41NiwxOS4xNSwwLDIwLjAzLTEzLjQ2LDM2LjI2LTMwLjA2LDM2LjI2LTEzLjY2LDAtMjUuMTctMTEtMjguODMtMjYuMDZsLTM5LjkyLDcxLjQ2TDIuMTgsOTQuMTlsMjIuNjYsNzcuMDFoNTUuODFsMjIuMjgtNTQuMDF2NTQuMDFoNjQuNjZsLTQ5Ljk1LTgyLjE1aDE0My41MVoiLz4KICAgIDwvZz4KICAgIDxlbGxpcHNlIGZpbGw9ImN1cnJlbnRDb2xvciIgY3g9IjEwNS45NCIgY3k9IjI4LjYyIiByeD0iMTIuOSIgcnk9IjE4Ljg4Ii8+CiAgPC9nPgo8L3N2Zz4="
      description="Monitor website traffic with Rybbit Analytics."
      license="Apache-2.0"
      homepage="https://github.com/miantiao-me/rybbit.bar"
      id="rybbit"
      title="Rybbit"
-     refresh="5m"
+     refresh="1m"
+     pause-on-battery="true"
      material="glass">
 
   <locale lang="zh-Hans" description="使用 Rybbit Analytics 监控网站流量。" />
@@ -58,14 +59,19 @@ var STRINGS = {
 		"Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
 		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "访问被拒绝。请检查个人 API 密钥的项目权限和 analytics:read 权限。",
 		"Add a website in Rybbit, and it shows up here.": "在 Rybbit 中添加网站后会显示在这里。",
+		"Auto-expand Notch on spike": "流量激增时自动展开刘海",
 		"Bounce rate": "跳出率",
 		"Choose the websites to show in Settings.": "请在设置中选择要显示的网站。",
+		Classic: "经典",
+		Compact: "紧凑",
 		"Connect to Rybbit": "连接 Rybbit",
+		Connection: "连接",
 		"Could not reach the server.": "无法连接服务器。",
 		"Couldn't load statistics. Open the dashboard to retry.": "无法加载统计数据，请打开看板重试。",
 		"Couldn't load your websites": "无法加载你的网站",
 		Countries: "国家/地区",
 		Direct: "直接访问",
+		Dismiss: "关闭",
 		"Drag websites to put them in your order": "拖动网站以按你的顺序排列",
 		"Drag websites to put them in your order, here or in the list.": "在这里或列表中拖动网站，即可按你的顺序排列。",
 		"Enter a non-negative whole number.": "请输入非负整数。",
@@ -74,17 +80,22 @@ var STRINGS = {
 		"Live visitor alerts": "实时访客提醒",
 		"Loading Rybbit…": "正在加载 Rybbit…",
 		"Loading websites…": "正在加载网站…",
+		"Menu bar": "菜单栏",
+		"Menu bar style": "菜单栏样式",
 		"Most Visitors First": "访客最多的在前",
 		"Most visitors first": "访客最多的在前",
 		"No websites to show. Open the dashboard to choose websites.": "没有可显示的网站，请打开看板选择网站。",
 		"No websites yet": "还没有网站",
+		Notch: "刘海",
 		"Nothing found at this endpoint.": "此端点下没有找到内容。",
 		"Nothing in this range": "此时间范围内没有数据",
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可见网站的实时总人数超过阈值时通知一次；回落到阈值或以下后，下次超过时再次通知。",
 		"Notify when live visitors exceed the threshold": "实时访客超过阈值时通知",
+		"Open Dashboard Inputs": "打开输入设置",
 		"Open Rybbit": "打开 Rybbit",
 		"Open Rybbit to configure your websites.": "打开 Rybbit 看板以配置网站。",
+		"Open Settings": "打开设置",
 		"Open in Rybbit": "在 Rybbit 中打开",
 		Order: "排序",
 		Pages: "页面",
@@ -96,11 +107,15 @@ var STRINGS = {
 		"Set the API endpoint and a personal API key in this dashboard's inputs.": "请在此看板的输入项中设置 API 端点和个人 API 密钥。",
 		Settings: "设置",
 		"Show {name}": "显示 {name}",
+		Sparkline: "趋势图",
 		"The API key was rejected.": "API 密钥被拒绝。",
 		"The request timed out.": "请求超时。",
 		"The server answered {status}.": "服务器返回 {status}。",
 		"The server's answer isn't valid Rybbit JSON.": "服务器返回的不是有效的 Rybbit JSON。",
 		"Too many requests. Try again in a minute.": "请求过多，请一分钟后重试。",
+		"Top site: {site}": "热点站点：{site}",
+		"Traffic spike": "流量激增",
+		"Traffic spike alert": "流量激增提醒",
 		"Try again": "重试",
 		Unknown: "未知",
 		Views: "浏览量",
@@ -137,14 +152,19 @@ var STRINGS = {
 		"Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
 		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "存取遭拒。請檢查個人 API 金鑰的專案權限和 analytics:read 權限。",
 		"Add a website in Rybbit, and it shows up here.": "在 Rybbit 中新增網站後會顯示在這裡。",
+		"Auto-expand Notch on spike": "流量激增時自動展開瀏海",
 		"Bounce rate": "跳出率",
 		"Choose the websites to show in Settings.": "請在設定中選擇要顯示的網站。",
+		Classic: "經典",
+		Compact: "精簡",
 		"Connect to Rybbit": "連接 Rybbit",
+		Connection: "連線",
 		"Could not reach the server.": "無法連線至伺服器。",
 		"Couldn't load statistics. Open the dashboard to retry.": "無法載入統計資料，請開啟看板重試。",
 		"Couldn't load your websites": "無法載入你的網站",
 		Countries: "國家/地區",
 		Direct: "直接造訪",
+		Dismiss: "關閉",
 		"Drag websites to put them in your order": "拖曳網站以按你的順序排列",
 		"Drag websites to put them in your order, here or in the list.": "在這裡或列表中拖曳網站，即可按你的順序排列。",
 		"Enter a non-negative whole number.": "請輸入非負整數。",
@@ -153,17 +173,22 @@ var STRINGS = {
 		"Live visitor alerts": "即時訪客提醒",
 		"Loading Rybbit…": "正在載入 Rybbit…",
 		"Loading websites…": "正在載入網站…",
+		"Menu bar": "選單列",
+		"Menu bar style": "選單列樣式",
 		"Most Visitors First": "訪客最多的在前",
 		"Most visitors first": "訪客最多的在前",
 		"No websites to show. Open the dashboard to choose websites.": "沒有可顯示的網站，請開啟看板選擇網站。",
 		"No websites yet": "還沒有網站",
+		Notch: "瀏海",
 		"Nothing found at this endpoint.": "此端點下找不到內容。",
 		"Nothing in this range": "此時間範圍內沒有資料",
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可見網站的即時總人數超過門檻時通知一次；回落到門檻或以下後，下次超過時再次通知。",
 		"Notify when live visitors exceed the threshold": "即時訪客超過門檻時通知",
+		"Open Dashboard Inputs": "開啟輸入設定",
 		"Open Rybbit": "開啟 Rybbit",
 		"Open Rybbit to configure your websites.": "開啟 Rybbit 看板以設定網站。",
+		"Open Settings": "開啟設定",
 		"Open in Rybbit": "在 Rybbit 中開啟",
 		Order: "排序",
 		Pages: "頁面",
@@ -175,11 +200,15 @@ var STRINGS = {
 		"Set the API endpoint and a personal API key in this dashboard's inputs.": "請在此看板的輸入項中設定 API 端點和個人 API 金鑰。",
 		Settings: "設定",
 		"Show {name}": "顯示 {name}",
+		Sparkline: "趨勢圖",
 		"The API key was rejected.": "API 金鑰遭拒。",
 		"The request timed out.": "請求逾時。",
 		"The server answered {status}.": "伺服器回傳 {status}。",
 		"The server's answer isn't valid Rybbit JSON.": "伺服器回傳的不是有效的 Rybbit JSON。",
 		"Too many requests. Try again in a minute.": "請求過多，請一分鐘後再試。",
+		"Top site: {site}": "熱門站點：{site}",
+		"Traffic spike": "流量激增",
+		"Traffic spike alert": "流量激增提醒",
 		"Try again": "重試",
 		Unknown: "未知",
 		Views: "瀏覽量",
@@ -216,14 +245,19 @@ var STRINGS = {
 		"Above {threshold} across {n} visible websites.": "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
 		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "アクセスが拒否されました。個人 API キーの権限と analytics:read アクセスを確認してください。",
 		"Add a website in Rybbit, and it shows up here.": "Rybbit でウェブサイトを追加すると、ここに表示されます。",
+		"Auto-expand Notch on spike": "急増時にノッチを自動展開",
 		"Bounce rate": "直帰率",
 		"Choose the websites to show in Settings.": "設定で表示するウェブサイトを選んでください。",
+		Classic: "クラシック",
+		Compact: "コンパクト",
 		"Connect to Rybbit": "Rybbit に接続",
+		Connection: "接続",
 		"Could not reach the server.": "サーバーに接続できません。",
 		"Couldn't load statistics. Open the dashboard to retry.": "統計を読み込めません。ダッシュボードを開いて再試行してください。",
 		"Couldn't load your websites": "ウェブサイトを読み込めません",
 		Countries: "国/地域",
 		Direct: "直接",
+		Dismiss: "閉じる",
 		"Drag websites to put them in your order": "ウェブサイトをドラッグして並べ替え",
 		"Drag websites to put them in your order, here or in the list.": "ここまたはリストでウェブサイトをドラッグして並べ替えます。",
 		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
@@ -232,17 +266,22 @@ var STRINGS = {
 		"Live visitor alerts": "リアルタイム訪問者の通知",
 		"Loading Rybbit…": "Rybbit を読み込み中…",
 		"Loading websites…": "ウェブサイトを読み込み中…",
+		"Menu bar": "メニューバー",
+		"Menu bar style": "メニューバースタイル",
 		"Most Visitors First": "訪問者の多い順",
 		"Most visitors first": "訪問者の多い順",
 		"No websites to show. Open the dashboard to choose websites.": "表示するウェブサイトがありません。ダッシュボードを開いて選んでください。",
 		"No websites yet": "ウェブサイトはまだありません",
+		Notch: "ノッチ",
 		"Nothing found at this endpoint.": "このエンドポイントには何も見つかりません。",
 		"Nothing in this range": "この期間にはデータがありません",
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "表示中のウェブサイトのリアルタイム合計がしきい値を超えたら一度通知します。しきい値以下に戻った後、再び超えたときにもう一度通知します。",
 		"Notify when live visitors exceed the threshold": "リアルタイム訪問者がしきい値を超えたら通知",
+		"Open Dashboard Inputs": "入力設定を開く",
 		"Open Rybbit": "Rybbit を開く",
 		"Open Rybbit to configure your websites.": "Rybbit を開いてウェブサイトを設定してください。",
+		"Open Settings": "設定を開く",
 		"Open in Rybbit": "Rybbit で開く",
 		Order: "並び順",
 		Pages: "ページ",
@@ -254,11 +293,15 @@ var STRINGS = {
 		"Set the API endpoint and a personal API key in this dashboard's inputs.": "このダッシュボードの入力項目に API エンドポイントと個人 API キーを設定してください。",
 		Settings: "設定",
 		"Show {name}": "{name} を表示",
+		Sparkline: "スパークライン",
 		"The API key was rejected.": "API キーが拒否されました。",
 		"The request timed out.": "リクエストがタイムアウトしました。",
 		"The server answered {status}.": "サーバーが {status} を返しました。",
 		"The server's answer isn't valid Rybbit JSON.": "サーバーの応答が有効な Rybbit JSON ではありません。",
 		"Too many requests. Try again in a minute.": "リクエストが多すぎます。1 分後に再試行してください。",
+		"Top site: {site}": "トップサイト：{site}",
+		"Traffic spike": "トラフィック急増",
+		"Traffic spike alert": "トラフィック急増アラート",
 		"Try again": "再試行",
 		Unknown: "不明",
 		Views: "表示回数",
@@ -295,14 +338,19 @@ var STRINGS = {
 		"Above {threshold} across {n} visible websites.": "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
 		"Access was denied. Check the personal API key's site permissions and analytics:read access.": "접근이 거부되었습니다. 개인 API 키의 권한과 analytics:read 접근을 확인하세요.",
 		"Add a website in Rybbit, and it shows up here.": "Rybbit에서 웹사이트를 추가하면 여기에 표시됩니다.",
+		"Auto-expand Notch on spike": "급증 시 노치 자동 확장",
 		"Bounce rate": "이탈률",
 		"Choose the websites to show in Settings.": "설정에서 표시할 웹사이트를 선택하세요.",
+		Classic: "클래식",
+		Compact: "컴팩트",
 		"Connect to Rybbit": "Rybbit 연결",
+		Connection: "연결",
 		"Could not reach the server.": "서버에 연결할 수 없습니다.",
 		"Couldn't load statistics. Open the dashboard to retry.": "통계를 불러올 수 없습니다. 대시보드를 열어 다시 시도하세요.",
 		"Couldn't load your websites": "웹사이트를 불러올 수 없습니다",
 		Countries: "국가/지역",
 		Direct: "직접",
+		Dismiss: "닫기",
 		"Drag websites to put them in your order": "웹사이트를 끌어 순서를 정하세요",
 		"Drag websites to put them in your order, here or in the list.": "여기나 목록에서 웹사이트를 끌어 순서를 정하세요.",
 		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
@@ -311,17 +359,22 @@ var STRINGS = {
 		"Live visitor alerts": "실시간 방문자 알림",
 		"Loading Rybbit…": "Rybbit을 불러오는 중…",
 		"Loading websites…": "웹사이트를 불러오는 중…",
+		"Menu bar": "메뉴 막대",
+		"Menu bar style": "메뉴 막대 스타일",
 		"Most Visitors First": "방문자 많은 순",
 		"Most visitors first": "방문자 많은 순",
 		"No websites to show. Open the dashboard to choose websites.": "표시할 웹사이트가 없습니다. 대시보드를 열어 웹사이트를 선택하세요.",
 		"No websites yet": "아직 웹사이트가 없습니다",
+		Notch: "노치",
 		"Nothing found at this endpoint.": "이 엔드포인트에서 아무것도 찾을 수 없습니다.",
 		"Nothing in this range": "이 기간에는 데이터가 없습니다",
 		Notifications: "알림",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "표시된 웹사이트의 실시간 합계가 기준을 넘으면 한 번 알립니다. 기준 이하로 내려간 뒤 다시 넘으면 다시 알립니다.",
 		"Notify when live visitors exceed the threshold": "실시간 방문자가 기준을 넘으면 알림",
+		"Open Dashboard Inputs": "입력 설정 열기",
 		"Open Rybbit": "Rybbit 열기",
 		"Open Rybbit to configure your websites.": "Rybbit을 열어 웹사이트를 설정하세요.",
+		"Open Settings": "설정 열기",
 		"Open in Rybbit": "Rybbit에서 열기",
 		Order: "순서",
 		Pages: "페이지",
@@ -333,11 +386,15 @@ var STRINGS = {
 		"Set the API endpoint and a personal API key in this dashboard's inputs.": "이 대시보드의 입력 항목에 API 엔드포인트와 개인 API 키를 설정하세요.",
 		Settings: "설정",
 		"Show {name}": "{name} 표시",
+		Sparkline: "스파크라인",
 		"The API key was rejected.": "API 키가 거부되었습니다.",
 		"The request timed out.": "요청 시간이 초과되었습니다.",
 		"The server answered {status}.": "서버가 {status}을(를) 반환했습니다.",
 		"The server's answer isn't valid Rybbit JSON.": "서버 응답이 올바른 Rybbit JSON이 아닙니다.",
 		"Too many requests. Try again in a minute.": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
+		"Top site: {site}": "인기 사이트: {site}",
+		"Traffic spike": "트래픽 급증",
+		"Traffic spike alert": "트래픽 급증 알림",
 		"Try again": "다시 시도",
 		Unknown: "알 수 없음",
 		Views: "조회수",
@@ -599,7 +656,10 @@ function loadConfig() {
 		order: [],
 		customOrder: false,
 		notifyEnabled: false,
-		notifyThreshold: 100
+		notifyThreshold: 100,
+		trayStyle: "sparkline",
+		notchSpikeAlert: true,
+		notchSpikeExpand: false
 	};
 	try {
 		const parsed = JSON.parse(localStorage.getItem("rybbit.cfg") || "{}");
@@ -611,9 +671,63 @@ function loadConfig() {
 	base.customOrder = base.customOrder === true;
 	base.notifyEnabled = base.notifyEnabled === true;
 	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	if (base.trayStyle !== "sparkline" && base.trayStyle !== "compact" && base.trayStyle !== "classic") base.trayStyle = "sparkline";
+	base.notchSpikeAlert = base.notchSpikeAlert !== false;
+	base.notchSpikeExpand = base.notchSpikeExpand === true;
 	return base;
 }
 var cfg = signal(loadConfig());
+var canTrayContent = signal(false);
+var canTrayContentIcon = signal(false);
+var canNotchActivity = signal(false);
+var canNotchSetState = signal(false);
+var canOpenSettings = signal(false);
+var canOpenMode = signal(false);
+var openMode = signal("flyout");
+var isWideWindow = computed(() => openMode.value === "window" || openMode.value === "fullscreen");
+var activeSpike = signal(null);
+async function initCapabilities() {
+	if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") return;
+	const check = async (name) => {
+		try {
+			return Boolean(await $metrix.caniuse?.(name));
+		} catch {
+			return false;
+		}
+	};
+	const [trayContent, trayIcon, notchAct, notchState, settingsOpen, panelMode] = await Promise.all([
+		check("render.tray.content"),
+		check("render.tray.content.icon"),
+		check("render.notch.activity"),
+		check("notch.setState"),
+		check("settings.open"),
+		check("render.panel.openMode")
+	]);
+	batch(() => {
+		canTrayContent.value = trayContent;
+		canTrayContentIcon.value = trayIcon;
+		canNotchActivity.value = notchAct;
+		canNotchSetState.value = notchState;
+		canOpenSettings.value = settingsOpen;
+		canOpenMode.value = panelMode;
+	});
+	$metrix.invalidate();
+}
+function updateOpenMode(env) {
+	const next = env?.openMode;
+	if (next === "flyout" || next === "dialog" || next === "window" || next === "fullscreen") {
+		if (openMode.value !== next) openMode.value = next;
+	}
+}
+function openHostSettings() {
+	try {
+		$metrix.settings?.open?.({ section: "inputs" });
+	} catch {}
+}
+function dismissSpike() {
+	activeSpike.value = null;
+	$metrix.invalidate();
+}
 function saveCfg() {
 	try {
 		localStorage.setItem("rybbit.cfg", JSON.stringify(cfg.value));
@@ -624,6 +738,7 @@ var alertLatched = false;
 function resetAlert() {
 	alertRevision++;
 	alertLatched = false;
+	activeSpike.value = null;
 }
 var notifyDraft = signal(String(cfg.value.notifyThreshold));
 var notifyError = signal("");
@@ -633,7 +748,8 @@ function patchCfg(patch) {
 		...old,
 		...patch
 	};
-	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
+	if (old.notifyEnabled !== next.notifyEnabled || old.notchSpikeAlert !== next.notchSpikeAlert || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
+	if (!next.notchSpikeAlert) activeSpike.value = null;
 	cfg.value = next;
 	saveCfg();
 }
@@ -702,6 +818,7 @@ function initEndpoints(env) {
 		resetAlert();
 		abortRequests();
 		rangeCache.clear();
+		hourlyBySite.value = /* @__PURE__ */ new Map();
 		activeRequest = null;
 		batch(() => {
 			loading.value = 0;
@@ -947,6 +1064,25 @@ var totals = computed(() => {
 		loaded
 	];
 });
+var hourlyBySite = signal(/* @__PURE__ */ new Map());
+var sparkline24h = computed(() => {
+	const lines = visible.value.map((site) => hourlyBySite.value.get(site.id));
+	if (!lines.length || lines.some((line) => !line)) return [];
+	return lines[0].map((_, i) => lines.reduce((sum, line) => sum + line[i], 0));
+});
+async function hourlyVisitors(signal) {
+	const result = /* @__PURE__ */ new Map();
+	const [from, to, buckets] = spanWindow(SPANS[0], /* @__PURE__ */ new Date());
+	await Promise.all(sites.value.map(async (site) => {
+		if (cfg.value.range === 0) {
+			if (site.seriesAvailable) result.set(site.id, site.visitors);
+		} else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
+			const series = await apiSeries(site.id, from, to, "hour", signal).catch(() => null);
+			if (series) result.set(site.id, bucketize(series[1], buckets, true));
+		}
+	}));
+	return result;
+}
 var liveTotal = computed(() => visible.value.reduce((n, s) => n + s.active, 0));
 function alertBatch(g, revision, list) {
 	return {
@@ -957,20 +1093,68 @@ function alertBatch(g, revision, list) {
 	};
 }
 function evaluateAlert(alert, results) {
-	if (alert.g !== gen || alert.revision !== alertRevision || !cfg.value.notifyEnabled || !sameIDs(alert.ids, sites.value.map((s) => s.id)) || !alert.visible.length) return;
+	if (alert.g !== gen || alert.revision !== alertRevision || !cfg.value.notifyEnabled && !(cfg.value.notchSpikeAlert && canNotchActivity.value) || !sameIDs(alert.ids, sites.value.map((s) => s.id)) || !alert.visible.length) return;
 	let total = 0;
+	let topSiteId = alert.visible[0];
+	let topSiteActive = -1;
 	for (const id of alert.visible) {
 		const result = results.find((r) => r && r.id === id);
 		if (!result || result.active === null) return;
 		total += result.active;
+		if (result.active > topSiteActive) {
+			topSiteActive = result.active;
+			topSiteId = id;
+		}
 	}
 	if (total <= cfg.value.notifyThreshold) {
 		alertLatched = false;
+		if (activeSpike.value) {
+			activeSpike.value = null;
+			$metrix.invalidate();
+		}
 		return;
 	}
-	if (alertLatched) return;
+	if (alertLatched) {
+		if (activeSpike.value) {
+			const topSite = siteById(topSiteId);
+			activeSpike.value = {
+				...activeSpike.value,
+				live: total,
+				siteId: topSiteId,
+				siteName: topSite?.domain || topSite?.name || activeSpike.value.siteName
+			};
+		}
+		return;
+	}
 	alertLatched = true;
-	if (typeof Notification !== "function") return;
+	if (cfg.value.notchSpikeAlert && canNotchActivity.value) {
+		const topSite = siteById(topSiteId);
+		const spikeId = `spike-${Date.now()}`;
+		activeSpike.value = {
+			id: spikeId,
+			live: total,
+			threshold: cfg.value.notifyThreshold,
+			expiresAt: Date.now() + 9e5,
+			siteId: topSiteId,
+			siteName: topSite?.domain || topSite?.name || topSiteId,
+			topPath: ""
+		};
+		if (cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState?.("expanded", { durationMs: 8e3 })?.catch(() => {});
+		const ctrl = new AbortController();
+		const now = Date.now();
+		apiMetrics(topSiteId, "path", now - 36e5, now, 1, ctrl.signal).then((rows) => {
+			if (alert.g !== gen || activeSpike.value?.id !== spikeId) return;
+			const first = rows[0]?.x;
+			if (first) {
+				activeSpike.value = {
+					...activeSpike.value,
+					topPath: first
+				};
+				$metrix.invalidate();
+			}
+		}).catch(() => {});
+	}
+	if (!cfg.value.notifyEnabled || typeof Notification !== "function") return;
 	const body = fill(tr("Above {threshold} across {n} visible websites."), {
 		threshold: cfg.value.notifyThreshold,
 		n: alert.visible.length
@@ -1065,8 +1249,11 @@ async function refresh(knownSites = false) {
 		const detail = page.value === "site" && openId.value ? loadDetail(signal) : null;
 		const batchAlert = alertBatch(g, revision, list);
 		const [results] = await Promise.all([Promise.all(list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal))), detail]);
+		if (g !== gen) return;
 		evaluateAlert(batchAlert, results);
+		const hourly = await hourlyVisitors(signal);
 		if (g === gen) {
+			hourlyBySite.value = hourly;
 			if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) loadedAt.value = Date.now();
 			cacheRange();
 		}
@@ -1819,7 +2006,10 @@ function Problem(props) {
 	}, listErr.value ? C("Button", {
 		key: "retry",
 		onClick: launchRefresh
-	}, tr("Try again")) : null, C("Button", {
+	}, tr("Try again")) : null, canOpenSettings.value ? C("Button", {
+		key: "host-settings",
+		onClick: openHostSettings
+	}, tr("Open Settings")) : C("Button", {
 		key: "open-settings",
 		onClick: showSettings
 	}, tr("Settings"))));
@@ -1844,45 +2034,63 @@ function ListBody() {
 		title: tr("Every website is hidden"),
 		detail: tr("Choose the websites to show in Settings.")
 	});
+	const errBanner = listErr.value ? C("Column", {
+		padding: [8, GUT],
+		gap: 4
+	}, TX(listErr.value, {
+		fontSize: 12,
+		textColor: K.muted
+	}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null;
+	const listHeader = C("Row", {
+		padding: [
+			8,
+			GUT,
+			2,
+			GUT
+		],
+		gap: 2,
+		alignItems: "center",
+		fontSize: 11,
+		fontWeight: 500,
+		textColor: K.faint
+	}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors")));
+	const siteList = C("List", {
+		key: "sites",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			0,
+			6,
+			6,
+			6
+		],
+		label: tr("Websites"),
+		onReorder: (rows, to) => reorderVisible(vis, rows, to)
+	}, vis.map((s) => C(SiteRow, {
+		s,
+		key: s.id
+	})));
+	if (isWideWindow.value) return C("Row", {
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		gap: 0
+	}, C("Column", {
+		width: 320,
+		shrink: 0,
+		gap: 0
+	}, errBanner, C(Summary)), C("Divider", { orientation: "vertical" }), C("Column", {
+		grow: 1,
+		minWidth: 0,
+		minHeight: 0,
+		gap: 0
+	}, listHeader, siteList));
 	return [
-		listErr.value ? C("Column", {
-			padding: [8, GUT],
-			gap: 4
-		}, TX(listErr.value, {
-			fontSize: 12,
-			textColor: K.muted
-		}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null,
+		errBanner,
 		C(Summary),
-		C("Row", {
-			padding: [
-				8,
-				GUT,
-				2,
-				GUT
-			],
-			gap: 2,
-			alignItems: "center",
-			fontSize: 11,
-			fontWeight: 500,
-			textColor: K.faint
-		}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors"))),
-		C("List", {
-			key: "sites",
-			grow: 1,
-			minHeight: 0,
-			fillWidth: true,
-			padding: [
-				0,
-				6,
-				6,
-				6
-			],
-			label: tr("Websites"),
-			onReorder: (rows, to) => reorderVisible(vis, rows, to)
-		}, vis.map((s) => C(SiteRow, {
-			s,
-			key: s.id
-		})))
+		listHeader,
+		siteList
 	];
 }
 function ListPage() {
@@ -2114,6 +2322,33 @@ function SitePage() {
 	}
 	const url = dashboardURL(s.id);
 	const g = currentGen();
+	const titleBlock = C("Column", { gap: 2 }, C("Row", {
+		gap: 8,
+		alignItems: "center"
+	}, TX(s.name, {
+		fontSize: 17,
+		fontWeight: 650,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), C(Live, {
+		n: s.active,
+		long: true
+	})), s.domain ? TX(s.domain, {
+		fontSize: 12,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}) : null);
+	const breakdownNodes = BREAKDOWNS.map((b) => C(Breakdown, {
+		k: b.k,
+		title: tr(b.title),
+		unit: tr(b.unit),
+		kind: b.kind,
+		rows: s[b.k],
+		loading: s.detailGen === g && s[b.k] === null && !s.detailErr
+	}));
 	return [
 		C(Header),
 		C("Row", { padding: [
@@ -2146,32 +2381,26 @@ function SitePage() {
 				GUT
 			],
 			gap: 18
-		}, C("Column", { gap: 2 }, C("Row", {
-			gap: 8,
-			alignItems: "center"
-		}, TX(s.name, {
-			fontSize: 17,
-			fontWeight: 650,
-			singleLine: true,
+		}, isWideWindow.value ? C("Row", {
+			gap: 20,
+			alignItems: "start",
+			fillWidth: true
+		}, C("Column", {
+			grow: 1,
 			minWidth: 0,
-			shrink: 1
-		}), C(Live, {
-			n: s.active,
-			long: true
-		})), s.domain ? TX(s.domain, {
-			fontSize: 12,
-			textColor: K.muted,
-			singleLine: true,
-			minWidth: 0,
-			shrink: 1
-		}) : null), C(AlertRow, { err: s.err }), !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
-			k: b.k,
-			title: tr(b.title),
-			unit: tr(b.unit),
-			kind: b.kind,
-			rows: s[b.k],
-			loading: s.detailGen === g && s[b.k] === null && !s.detailErr
-		})))
+			gap: 18
+		}, titleBlock, C(AlertRow, { err: s.err }), !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null), C("Column", {
+			width: 300,
+			shrink: 0,
+			gap: 18
+		}, C(AlertRow, { err: s.detailErr }), ...breakdownNodes)) : [
+			titleBlock,
+			C(AlertRow, { err: s.err }),
+			!s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+			s.seriesAvailable ? C(DetailChart, { s }) : null,
+			C(AlertRow, { err: s.detailErr }),
+			...breakdownNodes
+		])
 	];
 }
 function Mark(props) {
@@ -2247,8 +2476,75 @@ function SettingsPage() {
 			fontSize: 12,
 			textColor: K.muted,
 			lineHeight: 1.4
-		})
-	]), section(tr("Notifications"), [
+		}),
+		canOpenSettings.value ? C("Row", { margin: [
+			8,
+			0,
+			0,
+			0
+		] }, C("Button", {
+			key: "connect-open-settings",
+			variant: "primary",
+			onClick: openHostSettings
+		}, TX(tr("Open Settings")))) : null
+	]), connected && canOpenSettings.value ? section(tr("Connection"), [C("Row", {
+		gap: 8,
+		alignItems: "center"
+	}, C("Button", {
+		key: "open-dashboard-inputs",
+		onClick: openHostSettings
+	}, TX(tr("Open Dashboard Inputs"))))]) : null, canTrayContent.value ? section(tr("Menu bar"), [TX(tr("Menu bar style"), {
+		fontSize: 12,
+		textColor: K.muted
+	}), C("Segmented", {
+		key: "tray-style",
+		items: [
+			{
+				label: tr("Sparkline"),
+				value: "sparkline"
+			},
+			{
+				label: tr("Compact"),
+				value: "compact"
+			},
+			{
+				label: tr("Classic"),
+				value: "classic"
+			}
+		],
+		value: cfg.value.trayStyle,
+		label: tr("Menu bar style"),
+		alignSelf: "start",
+		onChange: (value) => {
+			if (value === "sparkline" || value === "compact" || value === "classic") patchCfg({ trayStyle: value });
+		}
+	})]) : null, section(tr("Notch"), [C("Row", {
+		gap: 8,
+		alignItems: "center"
+	}, TX(tr("Traffic spike alert"), {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0
+	}), C("Switch", {
+		key: "notch-spike-alert",
+		label: tr("Traffic spike alert"),
+		shrink: 0,
+		value: cfg.value.notchSpikeAlert,
+		onChange: (value) => patchCfg({ notchSpikeAlert: value })
+	})), canNotchSetState.value ? C("Row", {
+		gap: 8,
+		alignItems: "center"
+	}, TX(tr("Auto-expand Notch on spike"), {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0
+	}), C("Switch", {
+		key: "notch-spike-expand",
+		label: tr("Auto-expand Notch on spike"),
+		shrink: 0,
+		value: cfg.value.notchSpikeExpand,
+		onChange: (value) => patchCfg({ notchSpikeExpand: value })
+	})) : null]), section(tr("Notifications"), [
 		C("Row", {
 			gap: 8,
 			alignItems: "center"
@@ -2381,7 +2677,7 @@ function panelTree() {
 		props: {
 			fontSize: 13,
 			textColor: K.text,
-			preferredWidth: PANEL_W,
+			preferredWidth: isWideWindow.value ? 760 : PANEL_W,
 			fill: true,
 			minWidth: 0,
 			minHeight: 0,
@@ -2591,7 +2887,31 @@ var notchMark = (size) => widgetNode("Icon", {
 	fontSize: size,
 	textColor: "text"
 });
-function notchExpanded(d, live) {
+function notchSpikeBanner(spike) {
+	return widgetNode("Row", {
+		gap: 8,
+		padding: [6, 10],
+		radius: 8,
+		background: K.hover,
+		alignItems: "center",
+		fillWidth: true
+	}, widgetNode("Column", {
+		gap: 1,
+		grow: 1,
+		minWidth: 0
+	}, notchText(`${tr("Traffic spike")} · ${fill(tr("{n} online"), { n: count(spike.live) })}`, {
+		fontSize: 11,
+		fontWeight: 600,
+		textColor: K.up
+	}), notchText(spike.topPath ? `${fill(tr("Top site: {site}"), { site: spike.siteName })} · ${spike.topPath}` : fill(tr("Top site: {site}"), { site: spike.siteName }), {
+		fontSize: 11,
+		textColor: K.muted
+	})), widgetNode("Button", {
+		key: "dismiss-spike",
+		onClick: dismissSpike
+	}, tr("Dismiss")));
+}
+function notchExpanded(d, live, spike) {
 	if (!d.ready) return widgetNode("Column", {
 		padding: [16, 12],
 		fillWidth: true,
@@ -2605,7 +2925,7 @@ function notchExpanded(d, live) {
 		gap: 12,
 		padding: [10, 14],
 		fillWidth: true
-	}, widgetNode("Row", {
+	}, spike ? notchSpikeBanner(spike) : null, widgetNode("Row", {
 		gap: 8,
 		alignItems: "center",
 		fillWidth: true
@@ -2655,18 +2975,60 @@ function notchExpanded(d, live) {
 }
 function notchTree(d) {
 	const live = Number.isFinite(d.live) ? d.live : null;
+	const rawSpike = activeSpike.value;
+	const spike = rawSpike && cfg.value.notchSpikeAlert && rawSpike.expiresAt > Date.now() ? rawSpike : null;
 	return {
 		compact: {
 			leading: notchMark(16),
 			trailing: live === null ? null : notchText(count(live), {
 				fontWeight: 650,
 				fontFeatures: "tnum",
-				textColor: live > 0 ? K.up : "text"
+				textColor: spike ? K.down : live > 0 ? K.up : "text"
 			})
 		},
 		minimal: notchMark(15),
-		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live, spike) : void 0,
+		...spike && canNotchActivity.value ? { activity: {
+			id: spike.id,
+			expiresAt: spike.expiresAt
+		} } : {}
 	};
+}
+function trayContentNode(live) {
+	if (!canTrayContent.value || cfg.value.trayStyle === "classic") return void 0;
+	const trend = sparkline24h.value;
+	const showChart = cfg.value.trayStyle === "sparkline" && trend.length >= 2;
+	const liveStr = count(live);
+	const iconW = canTrayContentIcon.value ? 18 : 0;
+	const textW = Math.max(16, liveStr.length * 8 + 4);
+	const chartW = showChart ? 38 : 0;
+	return widgetNode("Row", {
+		width: Math.min(240, Math.max(16, iconW + textW + chartW + 12)),
+		height: 22,
+		gap: 4,
+		paddingX: 4,
+		alignItems: "center"
+	}, canTrayContentIcon.value ? widgetNode("Icon", {
+		svg: BRAND,
+		width: 14,
+		height: 14,
+		fontSize: 14
+	}) : null, widgetNode("Text", {
+		fontSize: 12,
+		fontWeight: 600
+	}, liveStr), showChart ? widgetNode("Chart", {
+		type: "area",
+		width: 36,
+		height: 14,
+		strokeWidth: 1.25,
+		series: [{
+			name: "24h",
+			points: trend.map((y, x) => ({
+				x,
+				y: y || 0
+			}))
+		}]
+	}) : null);
 }
 function trayTree() {
 	const live = liveTotal.value;
@@ -2674,10 +3036,12 @@ function trayTree() {
 	const ready = configured() && sites.value.length > 0;
 	const title = ready ? String(live) : "";
 	const tooltip = ready ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live }) : "Rybbit";
+	const content = ready ? trayContentNode(live) : void 0;
 	return {
 		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
 		iconTemplate: true,
 		title,
+		...content ? { content } : {},
 		tooltip,
 		error: failed ? listErr.value : "",
 		menu: [{
@@ -2690,15 +3054,15 @@ function trayTree() {
 	};
 }
 // src/index.ts
-var activeTimer = null;
 async function scheduled(env) {
 	initEndpoints(env);
-	if (activeTimer === null) activeTimer = setInterval(() => launch(refreshActive()), 6e4);
-	if (!env.reason || env.reason === "initial") await refresh();
+	if (env.reason === "interval" && loadedAt.value && Date.now() - loadedAt.value < 3e5) launch(refreshActive());
+	else if (!env.reason || env.reason === "initial") await refresh();
 	else launchRefresh();
 }
 function render(env) {
 	initEndpoints(env);
+	updateOpenMode(env);
 	const data = widgetData();
 	return {
 		tray: trayTree(),
@@ -2713,7 +3077,7 @@ function render(env) {
 }
 async function event(name, payload) {
 	if (name === "lifecycle" && payload?.type === "start") {
-		await initLocale();
+		await Promise.all([initLocale(), initCapabilities()]);
 		return;
 	}
 	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {
