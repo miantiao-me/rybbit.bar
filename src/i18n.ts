@@ -4,6 +4,8 @@ export type Locale = "en" | "zh-Hans" | "zh-Hant" | "ja" | "ko";
 
 const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hans": {
+    "Some websites are unavailable": "部分网站未返回数据",
+    "View details": "查看详情",
     "Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
       "访问被拒绝。请检查个人 API 密钥的项目权限和 analytics:read 权限。",
@@ -102,6 +104,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 个网站",
   },
   "zh-Hant": {
+    "Some websites are unavailable": "部分網站未傳回資料",
+    "View details": "查看詳情",
     "Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
       "存取遭拒。請檢查個人 API 金鑰的專案權限和 analytics:read 權限。",
@@ -200,6 +204,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 個網站",
   },
   ja: {
+    "Some websites are unavailable": "一部のサイトのデータがありません",
+    "View details": "詳細を表示",
     "Above {threshold} across {n} visible websites.":
       "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
@@ -303,6 +309,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 件のウェブサイト",
   },
   ko: {
+    "Some websites are unavailable": "일부 사이트의 데이터가 없습니다",
+    "View details": "상세 보기",
     "Above {threshold} across {n} visible websites.":
       "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":

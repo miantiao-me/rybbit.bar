@@ -1,3 +1,4 @@
+import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
@@ -283,6 +284,8 @@ test("renders connect state and switches dynamically via app.locale", async () =
 
 test("loads multiple websites, opens site detail, uses Iconify icons, and opens external URL", async () => {
   const host = setupHost({ secret: "rybbit-key" });
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => media);
   createRybbitFetch();
   const { event, render, scheduled } = await loadDashboard();
   await event("lifecycle", { type: "start" });
@@ -298,6 +301,49 @@ test("loads multiple websites, opens site detail, uses Iconify icons, and opens 
   assert.match(collectText(view.panel), /Docs/);
   assert.match(collectText(view.panel), /420/);
 
+  const firstRow = findNode(view.panel, (n) => n.type === "Row" && n.props.label === "Blog");
+  assert.match(collectText(firstRow), /300/);
+  assert.match(collectText(firstRow), /20%/);
+  const colors = new Set<string>();
+  for (const dark of [true, false]) {
+    media.matches = dark;
+    media.dispatchEvent(new Event("change"));
+    await Promise.resolve();
+    const themed = render(env);
+    const chart = findNode(themed.panel, (n) => n.type === "Chart");
+    assert.equal(themed.panel.props.theme, dark ? "vantablack" : "white");
+    assert.ok(chart);
+    const accent = (chart.props.series as { color: string }[]).at(-1)!.color;
+    colors.add(accent);
+    assert.match(accent ?? "", /^#[0-9a-f]{6}$/i);
+    const mark = findNode(themed.panel, (n) => n.type === "Icon" && !!n.props.svg);
+    assert.equal(mark?.props.textColor, accent);
+    for (const widget of Object.values(themed.widget)) {
+      const trend = findNode(widget, (n) => n.type === "Chart");
+      assert.ok(trend);
+      assert.equal(trend.props.type, "area");
+      const series = (trend.props.series as { points: number[]; color: string }[])[0];
+      assert.equal(series.points.length, 24);
+      if (series.points.some((value) => value > 0)) assert.equal(series.color, accent);
+    }
+  }
+  assert.equal(colors.size, 2);
+  const overview = findNode(view.panel, (n) => n.type === "Chart");
+  assert.equal(overview?.props.xKind, "time");
+  assert.equal(overview?.props.hover, true);
+  assert.deepEqual(overview?.props.axes, { x: true, y: false });
+  const websiteList = findNode(
+    view.panel,
+    (n) => n.type === "List" && n.props.label === "Websites",
+  );
+  assert.ok(websiteList && typeof websiteList.props.onChange === "function");
+  (websiteList.props.onChange as (index: number) => void)(1);
+  await Promise.resolve();
+  const updated = render(env).panel;
+  assert.equal(findNode(updated, (n) => n.type === "List")?.props.value, 1);
+  assert.ok(findNode(updated, (n) => n.props.label === "View details"));
+  assert.match(collectText(updated), /docs\./i);
+
   // Header icons use Iconify ri:* names instead of inline SVG.
   assert.ok(
     findNode(view.panel, (n) => n.type === "Icon" && n.props.name === "ri:refresh-line"),
@@ -308,10 +354,12 @@ test("loads multiple websites, opens site detail, uses Iconify icons, and opens 
     "expected ri:settings-3-line",
   );
 
-  // Open Blog detail page.
-  const blogRow = findNode(view.panel, (n) => n.type === "Row" && n.props.label === "Blog");
-  assert.ok(blogRow && typeof blogRow.props.onClick === "function");
-  (blogRow.props.onClick as () => void)();
+  // Enter opens the keyboard-selected site.
+  (websiteList.props.onChange as (index: number) => void)(0);
+  await Promise.resolve();
+  const selectedList = findNode(render(env).panel, (n) => n.type === "List");
+  assert.ok(selectedList && typeof selectedList.props.onSubmit === "function");
+  (selectedList.props.onSubmit as (index: number) => void)(0);
 
   await vi.waitFor(() => {
     const detail = render(env);
@@ -399,7 +447,7 @@ test("supports website visibility toggles and drag-to-reorder persistence", asyn
 
   const blogSwitch = findNode(
     view.panel,
-    (n) => n.type === "Switch" && n.props.label === "Show Blog",
+    (n) => n.type === "SwitchBase" && n.props.label === "Show Blog",
   );
   assert.ok(blogSwitch && typeof blogSwitch.props.onChange === "function");
   (blogSwitch.props.onChange as (v: boolean) => void)(false);
@@ -422,6 +470,15 @@ test("supports website visibility toggles and drag-to-reorder persistence", asyn
   view = render(env);
   assert.match(collectText(view.panel), /Docs/);
   assert.doesNotMatch(collectText(view.panel), /Blog/);
+  const order = findNode(view.panel, (n) => n.key === "order");
+  assert.equal(order?.props.value, "custom");
+  (order.props.onChange as (value: string) => void)("visitors");
+  (view.panel.props.shortcuts as Record<string, () => void>)["CmdOrCtrl+,"]();
+  const mode = findNode(render(env).panel, (n) => n.key === "order-mode");
+  assert.equal(mode?.props.value, 0);
+  (mode.props.onChange as (index: number) => void)(1);
+  (view.panel.props.shortcuts as Record<string, () => void>).Escape();
+  assert.equal(findNode(render(env).panel, (n) => n.key === "order")?.props.value, "custom");
 });
 
 test("builds multi-site widget summary and refuses to fabricate missing totals", async () => {
@@ -447,6 +504,7 @@ test("builds multi-site widget summary and refuses to fabricate missing totals",
   view = render(env2);
 
   const smallText = collectText(view.widget.small);
+  assert.match(collectText(view.panel), /Try again/);
   assert.match(smallText, /Couldn't load statistics\. Open the dashboard to retry\./);
   assert.doesNotMatch(smallText, /Visitors · sum/);
 });
@@ -530,7 +588,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   const notifySwitch = findNode(
     view.panel,
     (n) =>
-      n.type === "Switch" && n.props.label === "Notify when live visitors exceed the threshold",
+      n.type === "SwitchBase" && n.props.label === "Notify when live visitors exceed the threshold",
   );
   assert.ok(notifySwitch && typeof notifySwitch.props.onChange === "function");
   (notifySwitch.props.onChange as (v: boolean) => void)(true);
@@ -570,6 +628,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   state.failActive.add("101");
   state.liveCounts = { "101": 0, "202": 0 };
   await scheduled(env);
+  assert.equal(render(env).tray.title, "");
   state.failActive.delete("101");
   state.liveCounts = { "101": 50, "202": 51 };
   await scheduled(env);
@@ -591,14 +650,14 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   view = render(env);
   const thresholdInput = findNode(
     view.panel,
-    (n) => n.type === "TextInput" && n.props.label === "Visitor threshold",
+    (n) => n.type === "TextInputBase" && n.props.label === "Visitor threshold",
   );
   assert.ok(thresholdInput && typeof thresholdInput.props.onSubmit === "function");
   (thresholdInput.props.onSubmit as (v: string) => void)("-5");
   await Promise.resolve();
   view = render(env);
   assert.match(collectText(view.panel), /Enter a non-negative whole number\./);
-  assert.equal(findAllNodes(view.panel, (n) => n.type === "Switch").length, 4);
+  assert.equal(findAllNodes(view.panel, (n) => n.type === "SwitchBase").length, 4);
 
   // Lower threshold to 50 and hide Docs: a hidden site's live error must not block visible alerts.
   (thresholdInput.props.onSubmit as (v: string) => void)("50");
@@ -606,7 +665,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   view = render(env);
   const hideDocs = findNode(
     view.panel,
-    (n) => n.type === "Switch" && n.props.label === "Show Docs",
+    (n) => n.type === "SwitchBase" && n.props.label === "Show Docs",
   );
   assert.ok(hideDocs && typeof hideDocs.props.onChange === "function");
   (hideDocs.props.onChange as (v: boolean) => void)(false);
@@ -649,4 +708,70 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
   assert.ok(view.notch.activity);
   assert.equal(host.notices.length, 0);
   assert.equal(activeIntervals.length, 0);
+});
+
+test("opens dashboard inputs from the connection prompt", async () => {
+  setupHost();
+  const open = vi.fn(async () => {});
+  Object.assign($metrix, { caniuse: async () => true, settings: { open } });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const panel = render({ inputs: {} }).panel;
+  const button = findNode(panel, (n) => n.props.label === "Open Settings");
+  assert.ok(button && typeof button.props.onClick === "function");
+  button.props.onClick();
+  assert.deepEqual(open.mock.calls, [[{ section: "inputs" }]]);
+});
+
+test("persists segment choices and links validation to the threshold field", async () => {
+  const host = setupHost({ secret: "fixture-key" });
+  Object.assign($metrix, { caniuse: async () => true });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  const shortcuts = render(env).panel.props.shortcuts as Record<string, () => void>;
+  shortcuts["CmdOrCtrl+,"]();
+  const control = (key: string) => {
+    const node = findNode(render(env).panel, (n) => n.key === key);
+    assert.ok(node, key);
+    return node.props;
+  };
+  const styles = ["sparkline", "compact", "classic"];
+  for (const [index, style] of styles.entries()) {
+    (control("tray-style").onChange as (index: number) => void)(index);
+    await Promise.resolve();
+    assert.equal(control("tray-style").value, index);
+    const saved = JSON.parse(host.storage.get("rybbit.cfg") ?? "{}") as { trayStyle: string };
+    assert.equal(saved.trayStyle, style);
+  }
+  (control("notify-enabled").onChange as (enabled: boolean) => void)(true);
+  await Promise.resolve();
+  assert.equal(control("notify-enabled").value, true);
+  assert.equal(control("notify-save").disabled, true);
+  (control("notify-threshold").onChange as (value: string) => void)("-1");
+  await Promise.resolve();
+  assert.equal(control("notify-save").disabled, false);
+  (control("notify-save").onClick as () => void)();
+  await Promise.resolve();
+  const invalid = control("notify-threshold");
+  assert.equal(invalid.invalid, true);
+  assert.ok(findNode(render(env).panel, (n) => n.key === invalid.errorMessage && !!n.key));
+  (invalid.onSubmit as (value: string) => void)("42");
+  await Promise.resolve();
+  assert.equal(control("notify-threshold").invalid, false);
+  assert.equal(control("notify-save").disabled, true);
+  shortcuts.Escape();
+  await Promise.resolve();
+  assert.ok(findNode(render(env).panel, (n) => n.key === "range"));
+});
+
+test("keeps extreme counts and changes readable in compact views", () => {
+  assert.equal(count(0), "0");
+  assert.equal(count(1_200_000_000_000), "1.2T");
+  assert.equal(percent(100_000), "10M%");
+  assert.equal(percent(0.00001), "<0.1%");
+  assert.equal(count(Infinity), "—");
+  assert.equal(percent(NaN), "—");
 });

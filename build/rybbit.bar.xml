@@ -11,7 +11,8 @@
      title="Rybbit"
      refresh="1m"
      pause-on-battery="true"
-     material="glass">
+     open-mode="flyout" window-style="standard"
+     material="solid">
 
   <locale lang="zh-Hans" description="使用 Rybbit Analytics 监控网站流量。" />
   <locale lang="zh-Hant" description="使用 Rybbit Analytics 監控網站流量。" />
@@ -49,7 +50,7 @@
     <locale lang="ko"><![CDATA[analytics:read 권한이 있는 Rybbit 개인 API 키가 필요합니다. Rybbit 사용자 설정에서 개인 API 키를 생성해 "개인 API 키" 필드에 붙여넣으세요. 자체 호스팅 인스턴스는 "API 엔드포인트"에 인스턴스 오리진을 입력하세요.]]></locale>
   </docs>
 
-  <script apis="app localStorage shell notification"><![CDATA[
+  <script apis="app match-media localStorage shell notification"><![CDATA[
 __WORKER__
 ]]></script>
 </bar>
