@@ -1,6 +1,6 @@
 {
   "name": "rybbit-bar",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Monitor website traffic and live visitors with Rybbit Analytics in Metrix.Bar.",
   "homepage": "https://github.com/miantiao-me/rybbit.bar",

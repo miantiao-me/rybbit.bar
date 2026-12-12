@@ -2,7 +2,7 @@
      widget="true"
      notch="true"
      category="analytics"
-     version="1.4.0"
+     version="1.5.0"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjMuMzMgMjYzLjMzIj4KICAKICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLCA0NC45KSI+CiAgICA8Zz4KICAgICAgPHBvbHlnb24gZmlsbD0iY3VycmVudENvbG9yIiBwb2ludHM9IjE4MS4yOCAxNzEuMiAyMjcuMjEgMTIzLjk2IDI2MS4xNSAxNzEuMiAxODEuMjggMTcxLjIiLz4KICAgICAgPHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMjYxLjE1LDg5LjA1TDIwNi42NCwyLjMzbC0zMy4yMiwxNy43NS0zNC42MS03LjRjMi44OCw1LjU2LDQuNTYsMTIuMTEsNC41NiwxOS4xNSwwLDIwLjAzLTEzLjQ2LDM2LjI2LTMwLjA2LDM2LjI2LTEzLjY2LDAtMjUuMTctMTEtMjguODMtMjYuMDZsLTM5LjkyLDcxLjQ2TDIuMTgsOTQuMTlsMjIuNjYsNzcuMDFoNTUuODFsMjIuMjgtNTQuMDF2NTQuMDFoNjQuNjZsLTQ5Ljk1LTgyLjE1aDE0My41MVoiLz4KICAgIDwvZz4KICAgIDxlbGxpcHNlIGZpbGw9ImN1cnJlbnRDb2xvciIgY3g9IjEwNS45NCIgY3k9IjI4LjYyIiByeD0iMTIuOSIgcnk9IjE4Ljg4Ii8+CiAgPC9nPgo8L3N2Zz4="
      description="Monitor website traffic with Rybbit Analytics."
      license="Apache-2.0"
