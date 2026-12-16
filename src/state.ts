@@ -48,13 +48,13 @@ export interface SiteRecord {
   loaded: boolean;
   statsAvailable: boolean;
   seriesAvailable: boolean;
-  err: unknown;
+  err: string | null;
   detailGen: number;
   detailRequest?: AbortController;
   pages: BreakdownRow[] | null;
   referrers: BreakdownRow[] | null;
   countries: BreakdownRow[] | null;
-  detailErr: unknown;
+  detailErr: string | null;
 }
 
 export interface StoredConfig {
@@ -199,10 +199,47 @@ export const isWideWindow = computed(
   () => openMode.value === "window" || openMode.value === "fullscreen",
 );
 
+export const isLinux = (): boolean =>
+  typeof $metrix !== "undefined" && $metrix.platform === "linux";
+
+function addDefaultScheme(s: string): string {
+  if (s.includes("://")) return s;
+  // Add https:// only for bare hosts or host:port, never wrapping non-HTTP schemes like javascript:.
+  if (/^(?:[^/:?#]+(?::\d+)?|\[[^\]]+\](?::\d+)?)(?:[/?#]|$)/.test(s)) {
+    return `https://${s}`;
+  }
+  return s;
+}
+
+export function parseSafeHttpURL(raw: string): URL | null {
+  if (!raw) return null;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+  if (u.username || u.password) return null;
+  return u;
+}
+
+export function openExternalURL(url: string): void {
+  const safe = parseSafeHttpURL(url);
+  if (!safe) return;
+  $metrix.openURL(safe.toString());
+}
+
 export const activeSpike = signal<ActiveSpike | null>(null);
 
-export async function initCapabilities(): Promise<void> {
-  if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") return;
+let capsInit: Promise<void> | null = null;
+
+export function initCapabilities(): Promise<void> {
+  if (capsInit) return capsInit;
+  if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") {
+    capsInit = Promise.resolve();
+    return capsInit;
+  }
   const check = async (name: string): Promise<boolean> => {
     try {
       return Boolean(await $metrix.caniuse?.(name));
@@ -210,23 +247,25 @@ export async function initCapabilities(): Promise<void> {
       return false;
     }
   };
-  const [trayContent, trayIcon, notchAct, notchState, settingsOpen, panelMode] = await Promise.all([
+  capsInit = Promise.all([
     check("render.tray.content"),
     check("render.tray.content.icon"),
     check("render.notch.activity"),
     check("notch.setState"),
     check("settings.open"),
     check("render.panel.openMode"),
-  ]);
-  batch(() => {
-    canTrayContent.value = trayContent;
-    canTrayContentIcon.value = trayIcon;
-    canNotchActivity.value = notchAct;
-    canNotchSetState.value = notchState;
-    canOpenSettings.value = settingsOpen;
-    canOpenMode.value = panelMode;
+  ]).then(([trayContent, trayIcon, notchAct, notchState, settingsOpen, panelMode]) => {
+    batch(() => {
+      canTrayContent.value = trayContent;
+      canTrayContentIcon.value = trayIcon;
+      canNotchActivity.value = notchAct;
+      canNotchSetState.value = notchState;
+      canOpenSettings.value = settingsOpen;
+      canOpenMode.value = panelMode;
+    });
+    $metrix.invalidate();
   });
-  $metrix.invalidate();
+  return capsInit;
 }
 
 export function updateOpenMode(env?: MetrixEnv): void {
@@ -237,8 +276,9 @@ export function updateOpenMode(env?: MetrixEnv): void {
 }
 
 export function openHostSettings(): void {
+  if (!canOpenSettings.value) return;
   try {
-    $metrix.settings?.open?.({ section: "inputs" });
+    void Promise.resolve($metrix.settings?.open?.({ section: "inputs" })).catch(() => {});
   } catch {
     // Ignore unsupported host settings calls.
   }
@@ -285,6 +325,16 @@ export function patchCfg(patch: Partial<StoredConfig>): void {
   }
   cfg.value = next;
   saveCfg();
+  if (
+    old.trayStyle !== "sparkline" &&
+    next.trayStyle === "sparkline" &&
+    canTrayContent.value &&
+    configured() &&
+    sites.value.length > 0 &&
+    sparkline24h.value.length < 2
+  ) {
+    launch(refreshHourly24h());
+  }
 }
 
 export function saveThreshold(value: string = notifyDraft.value): void {
@@ -319,8 +369,11 @@ export function configured(): boolean {
 function normalizeEndpoint(raw: unknown): string {
   let s = (typeof raw === "string" ? raw : "").trim().replace(/\/+$/, "");
   if (!s) s = "https://app.rybbit.io";
-  if (!s.includes("://")) s = `https://${s}`;
-  return s.endsWith("/api") ? s : `${s}/api`;
+  s = addDefaultScheme(s);
+  const u = parseSafeHttpURL(s);
+  if (!u) return "";
+  const clean = u.toString().replace(/\/+$/, "");
+  return clean.endsWith("/api") ? clean : `${clean}/api`;
 }
 
 export const sites = signal<SiteRecord[]>([]);
@@ -334,16 +387,56 @@ export const buckets = signal<Date[]>([]);
 let gen = 0;
 let refreshController: AbortController | null = null;
 let detailController: AbortController | null = null;
+let activeController: AbortController | null = null;
+let spikeController: AbortController | null = null;
+let hourlyController: AbortController | null = null;
 let activeRequest: Promise<void> | null = null;
+const activeTimers = new Set<ReturnType<typeof setTimeout>>();
 const rangeCache = new Map<number, RangeSnapshot>();
+
+function scheduleTimeout(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
+  const id = setTimeout(() => {
+    activeTimers.delete(id);
+    fn();
+  }, ms);
+  activeTimers.add(id);
+  return id;
+}
+
+function clearManagedTimeout(id: ReturnType<typeof setTimeout>): void {
+  activeTimers.delete(id);
+  clearTimeout(id);
+}
 
 export const currentGen = (): number => gen;
 
 function abortRequests(): void {
+  for (const id of activeTimers) clearTimeout(id);
+  activeTimers.clear();
   if (refreshController) refreshController.abort();
   if (detailController) detailController.abort();
+  if (activeController) activeController.abort();
+  if (spikeController) spikeController.abort();
+  if (hourlyController) hourlyController.abort();
   refreshController = null;
   detailController = null;
+  activeController = null;
+  spikeController = null;
+  hourlyController = null;
+  activeRequest = null;
+}
+
+export function stop(): void {
+  gen++;
+  capsInit = null;
+  abortRequests();
+  loading.value = 0;
+}
+
+function redactError(error: unknown, account: Session | null): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const out = account?.key ? raw.split(account.key).join("•••") : raw;
+  return out.slice(0, 200);
 }
 
 export function initEndpoints(env?: MetrixEnv): void {
@@ -374,7 +467,7 @@ export function initEndpoints(env?: MetrixEnv): void {
       page.value = isConfigured ? "sites" : "settings";
     });
   }
-  siteBase = base.replace(/\/api$/, "");
+  siteBase = base ? base.replace(/\/api$/, "") : "";
 }
 
 const API_MESSAGE_KEYS: Record<number, string> = {
@@ -391,7 +484,8 @@ async function api<T>(
 ): Promise<T> {
   const account = session;
   if (!account) throw new Error(tr("Could not reach the server."));
-  const url = new URL(account.base + path);
+  const url = parseSafeHttpURL(account.base + path);
+  if (!url) throw new Error(tr("Invalid API endpoint URL."));
   for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
   let res: Response;
   try {
@@ -552,7 +646,8 @@ async function apiMetrics(
 }
 
 export function dashboardURL(id: string): string {
-  return `${siteBase}/${encodeURIComponent(id)}/main`;
+  if (!siteBase) return "";
+  return parseSafeHttpURL(`${siteBase}/${encodeURIComponent(id)}/main`)?.toString() ?? "";
 }
 
 function emptySite(w: SiteInfo): SiteRecord {
@@ -678,18 +773,42 @@ export const sparkline24h = computed(() => {
 
 async function hourlyVisitors(signal: AbortSignal): Promise<Map<string, number[]>> {
   const result = new Map<string, number[]>();
-  const [from, to, buckets] = spanWindow(SPANS[0], new Date());
+  const [from, to, hourBuckets] = spanWindow(SPANS[0], new Date(), $metrix.timeZone);
   await Promise.all(
     sites.value.map(async (site) => {
       if (cfg.value.range === 0) {
         if (site.seriesAvailable) result.set(site.id, site.visitors);
       } else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
         const series = await apiSeries(site.id, from, to, "hour", signal).catch(() => null);
-        if (series) result.set(site.id, bucketize(series[1], buckets, true));
+        if (series) result.set(site.id, bucketize(series[1], hourBuckets, true, $metrix.timeZone));
       }
     }),
   );
   return result;
+}
+
+async function refreshHourly24h(): Promise<void> {
+  if (!configured() || !session || sites.value.length === 0) return;
+  if (hourlyController) hourlyController.abort();
+  const ctrl = new AbortController();
+  hourlyController = ctrl;
+  const g = gen;
+  const timer = scheduleTimeout(() => ctrl.abort(), 12_000);
+  try {
+    const hourly = await hourlyVisitors(ctrl.signal);
+    if (g !== gen || hourlyController !== ctrl) return;
+    if (hourly.size > 0) {
+      const merged = new Map(hourlyBySite.value);
+      for (const [id, series] of hourly) merged.set(id, series);
+      hourlyBySite.value = merged;
+      $metrix.invalidate();
+    }
+  } catch {
+    // Keep existing sparkline data when background 24h fetch fails.
+  } finally {
+    clearManagedTimeout(timer);
+    if (hourlyController === ctrl) hourlyController = null;
+  }
 }
 
 export const liveTotal = computed(() => {
@@ -715,10 +834,12 @@ function evaluateAlert(
   alert: AlertBatch,
   results: readonly (SiteActiveResult | undefined)[],
 ): void {
+  const wantNotif = cfg.value.notifyEnabled;
+  const wantNotch = !isLinux() && cfg.value.notchSpikeAlert && canNotchActivity.value;
   if (
     alert.g !== gen ||
     alert.revision !== alertRevision ||
-    (!cfg.value.notifyEnabled && !(cfg.value.notchSpikeAlert && canNotchActivity.value)) ||
+    (!wantNotif && !wantNotch) ||
     !sameIDs(
       alert.ids,
       sites.value.map((s) => s.id),
@@ -760,7 +881,7 @@ function evaluateAlert(
     return;
   }
   alertLatched = true;
-  if (cfg.value.notchSpikeAlert && canNotchActivity.value) {
+  if (wantNotch) {
     const topSite = siteById(topSiteId);
     const spikeId = `spike-${Date.now()}`;
     const spike: ActiveSpike = {
@@ -776,7 +897,10 @@ function evaluateAlert(
     if (cfg.value.notchSpikeExpand && canNotchSetState.value) {
       void $metrix.notch?.setState?.("expanded", { durationMs: 8000 })?.catch(() => {});
     }
+    if (spikeController) spikeController.abort();
     const ctrl = new AbortController();
+    spikeController = ctrl;
+    const t = scheduleTimeout(() => ctrl.abort(), 8_000);
     const now = Date.now();
     void apiMetrics(topSiteId, "path", now - 3_600_000, now, 1, ctrl.signal)
       .then((rows) => {
@@ -787,13 +911,24 @@ function evaluateAlert(
           $metrix.invalidate();
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        clearManagedTimeout(t);
+        if (spikeController === ctrl) spikeController = null;
+      });
   }
-  if (!cfg.value.notifyEnabled || typeof Notification !== "function") return;
-  const body = fill(tr("Above {threshold} across {n} visible websites."), {
-    threshold: cfg.value.notifyThreshold,
-    n: alert.visible.length,
-  });
+  if (!wantNotif || typeof Notification !== "function") return;
+  const body = fill(
+    tr(
+      alert.visible.length === 1
+        ? "Above {threshold} across 1 visible website."
+        : "Above {threshold} across {n} visible websites.",
+    ),
+    {
+      threshold: cfg.value.notifyThreshold,
+      n: alert.visible.length,
+    },
+  );
   try {
     new Notification(`Rybbit · ${fill(tr("{n} online"), { n: total })}`, {
       body,
@@ -839,6 +974,7 @@ async function loadSite(
   bks: readonly Date[],
   signal: AbortSignal,
 ): Promise<SiteActiveResult | undefined> {
+  const account = session;
   const [stats, series, active] = await Promise.allSettled([
     apiStats(id, from, to, signal),
     apiSeries(id, from, to, sp.hours ? "hour" : "day", signal),
@@ -851,7 +987,7 @@ async function loadSite(
   s.err = null;
   for (const r of [stats, series, active]) {
     if (r.status === "rejected") {
-      s.err = r.reason;
+      s.err = redactError(r.reason, account);
       break;
     }
   }
@@ -859,8 +995,8 @@ async function loadSite(
   s.seriesAvailable = series.status === "fulfilled";
   if (stats.status === "fulfilled") [s.cur, s.prev] = stats.value;
   if (series.status === "fulfilled") {
-    s.views = bucketize(series.value[0], bks, sp.hours);
-    s.visitors = bucketize(series.value[1], bks, sp.hours);
+    s.views = bucketize(series.value[0], bks, sp.hours, $metrix.timeZone);
+    s.visitors = bucketize(series.value[1], bks, sp.hours, $metrix.timeZone);
   }
   s.active = active.status === "fulfilled" ? active.value : null;
   s.loaded = true;
@@ -875,12 +1011,16 @@ export async function refresh(knownSites = false): Promise<void> {
   abortRequests();
   const controller = (refreshController = new AbortController());
   const signal = controller.signal;
-  const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12_000);
+  const timer = scheduleTimeout(
+    () => controller.abort(new Error(tr("The request timed out."))),
+    12_000,
+  );
+  const account = session;
   activeRequest = null;
   const g = ++gen;
   let revision = alertRevision;
   const sp = SPANS[cfg.value.range];
-  const [from, to, bks] = spanWindow(sp, new Date());
+  const [from, to, bks] = spanWindow(sp, new Date(), $metrix.timeZone);
   batch(() => {
     buckets.value = bks;
     loading.value = 1;
@@ -909,18 +1049,24 @@ export async function refresh(knownSites = false): Promise<void> {
     evaluateAlert(batchAlert, results);
     const hourly = await hourlyVisitors(signal);
     if (g === gen) {
-      hourlyBySite.value = hourly;
-      if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) {
+      if (hourly.size > 0) {
+        const merged = new Map(hourlyBySite.value);
+        for (const [id, series] of hourly) merged.set(id, series);
+        hourlyBySite.value = merged;
+      }
+      // Keep the 5-minute full-refresh throttle even when an individual site keeps failing.
+      if (!listErr.value) {
         loadedAt.value = Date.now();
       }
       cacheRange();
     }
   } catch (error) {
     if (g === gen) {
-      listErr.value = error instanceof Error ? error.message : String(error);
+      listErr.value = redactError(error, account);
     }
   } finally {
-    clearTimeout(timer);
+    clearManagedTimeout(timer);
+    if (refreshController === controller) refreshController = null;
     if (g === gen) {
       loading.value--;
       $metrix.invalidate();
@@ -935,13 +1081,15 @@ export async function refreshActive(): Promise<void> {
   const g = gen;
   const current = sites.value.slice();
   const batchAlert = alertBatch(g, alertRevision, current);
+  if (activeController) activeController.abort();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12_000);
-  activeRequest = (async () => {
+  activeController = controller;
+  const timer = scheduleTimeout(() => controller.abort(), 12_000);
+  const task = (async () => {
     const counts = await Promise.all(
       current.map((s) => apiActive(s.id, controller.signal).catch(() => null)),
     );
-    if (g !== gen) return;
+    if (g !== gen || controller.signal.aborted) return;
     current.forEach((s, i) => {
       s.active = counts[i];
     });
@@ -952,11 +1100,13 @@ export async function refreshActive(): Promise<void> {
     );
     $metrix.invalidate();
   })();
+  activeRequest = task;
   try {
-    await activeRequest;
+    await task;
   } finally {
-    clearTimeout(timer);
-    if (g === gen) activeRequest = null;
+    clearManagedTimeout(timer);
+    if (activeController === controller) activeController = null;
+    if (activeRequest === task) activeRequest = null;
   }
 }
 
@@ -964,12 +1114,13 @@ export async function refreshActive(): Promise<void> {
 export async function loadDetail(parentSignal?: AbortSignal): Promise<void> {
   const s = siteById(openId.value);
   if (!s || s.detailGen === gen) return;
+  const account = session;
   const g = gen;
   s.detailGen = g;
   s.detailErr = null;
   sites.value = sites.value.slice();
   const sp = SPANS[cfg.value.range];
-  const [from, to] = spanWindow(sp, new Date());
+  const [from, to] = spanWindow(sp, new Date(), $metrix.timeZone);
   if (detailController) detailController.abort();
   const controller = (detailController = new AbortController());
   s.detailRequest = controller;
@@ -983,7 +1134,10 @@ export async function loadDetail(parentSignal?: AbortSignal): Promise<void> {
   const abort = () => controller.abort();
   if (parentSignal) parentSignal.addEventListener("abort", abort, { once: true });
   // Capture this detail request's budget independently of subsequent refreshes.
-  const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12_000);
+  const timer = scheduleTimeout(
+    () => controller.abort(new Error(tr("The request timed out."))),
+    12_000,
+  );
   loading.value++;
   $metrix.invalidate();
   const [pages, referrers, countries] = await Promise.allSettled([
@@ -991,11 +1145,19 @@ export async function loadDetail(parentSignal?: AbortSignal): Promise<void> {
     apiMetrics(s.id, "referrer", from, to, 6, controller.signal),
     apiMetrics(s.id, "country", from, to, 6, controller.signal),
   ]);
-  clearTimeout(timer);
+  clearManagedTimeout(timer);
   if (parentSignal) parentSignal.removeEventListener("abort", abort);
+  const superseded = detailController !== controller;
+  if (!superseded) detailController = null;
   if (g === gen) loading.value--;
   const cur = siteById(s.id);
-  if (!cur || g !== gen || cur.detailRequest !== controller || detailController !== controller) {
+  if (
+    !cur ||
+    g !== gen ||
+    cur.detailRequest !== controller ||
+    superseded ||
+    controller.signal.aborted
+  ) {
     return;
   }
   if (pages.status === "fulfilled") cur.pages = pages.value;
@@ -1003,7 +1165,7 @@ export async function loadDetail(parentSignal?: AbortSignal): Promise<void> {
   if (countries.status === "fulfilled") cur.countries = countries.value;
   for (const r of [pages, referrers, countries]) {
     if (r.status === "rejected") {
-      cur.detailErr = r.reason;
+      cur.detailErr = redactError(r.reason, account);
       break;
     }
   }

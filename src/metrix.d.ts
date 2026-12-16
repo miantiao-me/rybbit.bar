@@ -30,7 +30,7 @@ declare global {
       setState?(state: "expanded" | "collapsed", opts?: { durationMs?: number }): Promise<unknown>;
     };
     settings?: {
-      open?(opts?: { section?: string }): void;
+      open?(opts?: { section?: string }): Promise<unknown> | void;
     };
     caniuse?(name: string): Promise<boolean>;
     system?(command: "app.locale"): Promise<string>;

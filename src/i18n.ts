@@ -6,6 +6,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hans": {
     "Some websites are unavailable": "部分网站未返回数据",
     "View details": "查看详情",
+    "Above {threshold} across 1 visible website.": "1 个可见网站超过 {threshold}。",
     "Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
       "访问被拒绝。请检查个人 API 密钥的项目权限和 analytics:read 权限。",
@@ -28,6 +29,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "在这里或列表中拖动网站，即可按你的顺序排列。",
     "Enter a non-negative whole number.": "请输入非负整数。",
     "Every website is hidden": "所有网站都已隐藏",
+    "Invalid API endpoint URL.": "API 端点 URL 无效。",
     "Invalid live count": "实时人数无效",
     "Live visitor alerts": "实时访客提醒",
     "Loading Rybbit…": "正在加载 Rybbit…",
@@ -95,7 +97,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "previous 7 days": "过去 7 天",
     "previous 90 days": "过去 90 天",
     "up {p}": "上升 {p}",
-    views: "次浏览",
     "{n} online": "{n} 人在线",
     "{n} visitor in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
     "{n} visitor online": "{n} 位访客在线",
@@ -106,6 +107,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hant": {
     "Some websites are unavailable": "部分網站未傳回資料",
     "View details": "查看詳情",
+    "Above {threshold} across 1 visible website.": "1 個可見網站超過 {threshold}。",
     "Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
       "存取遭拒。請檢查個人 API 金鑰的專案權限和 analytics:read 權限。",
@@ -128,6 +130,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "在這裡或列表中拖曳網站，即可按你的順序排列。",
     "Enter a non-negative whole number.": "請輸入非負整數。",
     "Every website is hidden": "所有網站都已隱藏",
+    "Invalid API endpoint URL.": "API 端點 URL 無效。",
     "Invalid live count": "即時人數無效",
     "Live visitor alerts": "即時訪客提醒",
     "Loading Rybbit…": "正在載入 Rybbit…",
@@ -195,7 +198,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "previous 7 days": "過去 7 天",
     "previous 90 days": "過去 90 天",
     "up {p}": "上升 {p}",
-    views: "次瀏覽",
     "{n} online": "{n} 人在線",
     "{n} visitor in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
     "{n} visitor online": "{n} 位訪客在線",
@@ -206,6 +208,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   ja: {
     "Some websites are unavailable": "一部のサイトのデータがありません",
     "View details": "詳細を表示",
+    "Above {threshold} across 1 visible website.":
+      "表示中の 1 件のウェブサイトが {threshold} を超えました。",
     "Above {threshold} across {n} visible websites.":
       "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
@@ -231,6 +235,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "ここまたはリストでウェブサイトをドラッグして並べ替えます。",
     "Enter a non-negative whole number.": "0 以上の整数を入力してください。",
     "Every website is hidden": "すべてのウェブサイトが非表示です",
+    "Invalid API endpoint URL.": "API エンドポイント URL が無効です。",
     "Invalid live count": "リアルタイムの人数が無効です",
     "Live visitor alerts": "リアルタイム訪問者の通知",
     "Loading Rybbit…": "Rybbit を読み込み中…",
@@ -300,7 +305,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "previous 7 days": "過去 7 日間",
     "previous 90 days": "過去 90 日間",
     "up {p}": "{p} 増加",
-    views: "回表示",
     "{n} online": "{n} 人がオンライン",
     "{n} visitor in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
     "{n} visitor online": "{n} 人の訪問者がオンライン",
@@ -311,6 +315,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   ko: {
     "Some websites are unavailable": "일부 사이트의 데이터가 없습니다",
     "View details": "상세 보기",
+    "Above {threshold} across 1 visible website.":
+      "표시된 웹사이트 1개가 {threshold}을(를) 넘었습니다.",
     "Above {threshold} across {n} visible websites.":
       "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
     "Access was denied. Check the personal API key's site permissions and analytics:read access.":
@@ -336,6 +342,7 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
       "여기나 목록에서 웹사이트를 끌어 순서를 정하세요.",
     "Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
     "Every website is hidden": "모든 웹사이트가 숨겨져 있습니다",
+    "Invalid API endpoint URL.": "API 엔드포인트 URL이 올바르지 않습니다.",
     "Invalid live count": "실시간 인원이 올바르지 않습니다",
     "Live visitor alerts": "실시간 방문자 알림",
     "Loading Rybbit…": "Rybbit을 불러오는 중…",
@@ -403,7 +410,6 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "previous 7 days": "지난 7일",
     "previous 90 days": "지난 90일",
     "up {p}": "{p} 증가",
-    views: "회 조회",
     "{n} online": "{n}명 온라인",
     "{n} visitor in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
     "{n} visitor online": "방문자 {n}명 온라인",
@@ -415,7 +421,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
 
 export function matchLocale(tag: string): Locale | null {
   const lower = tag.trim().toLowerCase().replaceAll("_", "-");
-  if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
+  if (/^zh-hans(?:-|$)/.test(lower)) return "zh-Hans";
+  if (/^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
   if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
   if (/^ja(?:-|$)/.test(lower)) return "ja";
   if (/^ko(?:-|$)/.test(lower)) return "ko";
@@ -440,13 +447,18 @@ function detectLanguage(): Locale {
 export const currentLocale = signal<Locale>(detectLanguage());
 
 export async function initLocale(): Promise<void> {
-  if (typeof $metrix === "undefined" || !(await $metrix.caniuse?.("app.locale"))) return;
-  const raw = await $metrix.system?.("app.locale");
-  if (!raw) return;
-  const next = matchLocale(raw) ?? "en";
-  if (next !== currentLocale.value) {
-    currentLocale.value = next;
-    $metrix.invalidate();
+  if (typeof $metrix === "undefined") return;
+  try {
+    if (!(await $metrix.caniuse?.("app.locale"))) return;
+    const raw = await $metrix.system?.("app.locale");
+    if (!raw || typeof raw !== "string") return;
+    const next = matchLocale(raw) ?? "en";
+    if (next !== currentLocale.value) {
+      currentLocale.value = next;
+      $metrix.invalidate();
+    }
+  } catch {
+    // Keep fallback locale when host locale queries fail.
   }
 }
 

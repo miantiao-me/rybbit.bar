@@ -1,9 +1,114 @@
-import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
+import { bucketize, count, percent, SPANS, spanWindow } from "../src/format.ts";
 
 type DashboardModule = typeof import("../src/index.ts");
+let lastDashboard: DashboardModule | null = null;
+
+function openSettingsView(panel: TreeNode): void {
+  const btn = findNode(panel, (n) => n.key === "settings");
+  assert.ok(btn && typeof btn.props.onClick === "function", "expected settings button");
+  (btn.props.onClick as () => void)();
+}
+
+function assertCleanUiContract(view: {
+  panel: TreeNode;
+  notch?: {
+    compact?: { leading?: TreeNode; trailing?: TreeNode | null };
+    minimal?: TreeNode;
+    expanded?: TreeNode;
+  };
+  tray?: { content?: TreeNode };
+  widget?: Record<string, TreeNode>;
+}): void {
+  const forbiddenTypes = new Set(["Button", "PrimaryButton", "Select", "Switch", "Divider"]);
+  const checkNode = (node: TreeNode, surface: string): void => {
+    if (surface === "panel" || surface === "notch") {
+      assert.equal(
+        forbiddenTypes.has(node.type),
+        false,
+        `${surface} must not render bare native ${node.type}`,
+      );
+    }
+    if (node.props.shortcuts && typeof node.props.shortcuts === "object") {
+      for (const shortcut of Object.keys(node.props.shortcuts as Record<string, unknown>)) {
+        assert.notEqual(
+          shortcut.toLowerCase().replaceAll(" ", ""),
+          "cmdorctrl+,",
+          "must not bind host CmdOrCtrl+, shortcut",
+        );
+      }
+    }
+    if (node.type === "Chart") {
+      assert.ok(
+        typeof node.props.label === "string" && node.props.label.trim().length > 0,
+        `${surface} Chart must have a non-empty accessible label`,
+      );
+    }
+    if (node.props.disabled) {
+      assert.equal(node.props.hover, undefined, `${surface} disabled node must not define hover`);
+      assert.equal(
+        node.props.pressed,
+        undefined,
+        `${surface} disabled node must not define pressed`,
+      );
+    }
+    if (node.type === "SwitchBase") {
+      assert.equal(
+        node.props.tooltip,
+        undefined,
+        `${surface} SwitchBase should not duplicate row label as tooltip`,
+      );
+    }
+    if (node.type === "ButtonBase") {
+      const tip = typeof node.props.tooltip === "string" ? node.props.tooltip.trim() : "";
+      const visibleText = collectText(node).trim();
+      if (tip && visibleText) {
+        assert.notEqual(tip, visibleText, `${surface} ButtonBase tooltip duplicates visible text`);
+      }
+    }
+    if (node.type === "Text" && typeof node.props.tooltip === "string") {
+      const visibleText = collectText(node).trim();
+      if (visibleText && visibleText.length <= 25) {
+        assert.notEqual(
+          node.props.tooltip.trim(),
+          visibleText,
+          `${surface} Text tooltip duplicates short visible text: ${visibleText}`,
+        );
+      }
+    }
+    for (const child of node.children) {
+      if (typeof child !== "string") checkNode(child, surface);
+    }
+  };
+
+  checkNode(view.panel, "panel");
+  if (view.notch?.expanded) checkNode(view.notch.expanded, "notch");
+  if (view.tray?.content) checkNode(view.tray.content, "tray");
+
+  if (view.widget) {
+    const assertNoCallbacks = (node: TreeNode): void => {
+      for (const [k, v] of Object.entries(node.props)) {
+        assert.notEqual(
+          typeof v,
+          "function",
+          `widget node ${node.type} must not have callback ${k}`,
+        );
+      }
+      if (node.type === "Chart") {
+        assert.ok(
+          typeof node.props.label === "string" && node.props.label.trim().length > 0,
+          "widget Chart must have a non-empty label",
+        );
+      }
+      for (const child of node.children) {
+        if (typeof child !== "string") assertNoCallbacks(child);
+      }
+    };
+    for (const w of Object.values(view.widget)) assertNoCallbacks(w);
+  }
+}
 
 function collectText(node: TreeNode | string | null | undefined): string {
   if (!node) return "";
@@ -41,6 +146,7 @@ interface HostOptions {
   secret?: string;
   locale?: string;
   notchMode?: string;
+  platform?: string;
   storage?: Map<string, string>;
 }
 
@@ -86,14 +192,14 @@ function setupHost(options: HostOptions = {}) {
   }
   vi.stubGlobal("Notification", FakeNotification);
 
-  const invalidate = vi.fn();
-  const openURL = vi.fn();
-  const togglePanel = vi.fn();
-  const openPanel = vi.fn(async () => {});
-  const system = vi.fn(async () => options.locale ?? "en-US");
+  const invalidate = vi.fn<() => void>();
+  const openURL = vi.fn<(url: string) => void>();
+  const togglePanel = vi.fn<() => void>();
+  const openPanel = vi.fn<() => Promise<void>>(async () => {});
+  const system = vi.fn<() => Promise<string>>(async () => options.locale ?? "en-US");
 
   vi.stubGlobal("$metrix", {
-    platform: "darwin",
+    platform: options.platform ?? "darwin",
     timeZone: "UTC",
     secret: (name: string) => (name === "apiKey" ? secret : ""),
     invalidate,
@@ -108,6 +214,7 @@ function setupHost(options: HostOptions = {}) {
   return {
     storage,
     notices,
+    invalidate,
     system,
     openURL,
     openPanel,
@@ -122,7 +229,8 @@ function setupHost(options: HostOptions = {}) {
 
 async function loadDashboard(): Promise<DashboardModule> {
   vi.resetModules();
-  return await import("../src/index.ts");
+  lastDashboard = await import("../src/index.ts");
+  return lastDashboard;
 }
 
 interface MockServerState {
@@ -143,107 +251,112 @@ function createRybbitFetch(overrides: Partial<MockServerState> = {}) {
     ...overrides,
   };
 
-  const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
-    const url = new URL(String(input));
-    const auth = new Headers(init?.headers).get("Authorization");
-    assert.ok(auth?.startsWith("Bearer "), `expected Bearer header, got ${auth}`);
+  const fetchMock = vi.fn<(input: string | URL, init?: RequestInit) => Promise<Response>>(
+    async (input, init) => {
+      const url = new URL(String(input));
+      const auth = new Headers(init?.headers).get("Authorization");
+      assert.ok(auth?.startsWith("Bearer "), `expected Bearer header, got ${auth}`);
 
-    if (url.pathname === "/api/organizations") {
-      if (state.orgErrorStatus !== null) {
-        return new Response(state.orgErrorBody, { status: state.orgErrorStatus });
-      }
-      return new Response(
-        JSON.stringify([
-          { id: "org-a", sites: [{ id: "101", name: "Blog", domain: "blog.example.com" }] },
-          {
-            id: "org-b",
-            sites: [
-              { id: "202", name: "Docs", domain: "docs.example.com" },
-              { id: "101", name: "Blog", domain: "blog.example.com" },
-            ],
-          },
-        ]),
-        { status: 200 },
-      );
-    }
-
-    const match = url.pathname.match(/^\/api\/sites\/([^/]+)\/(.+)$/);
-    assert.ok(match, `unexpected URL: ${url.toString()}`);
-    const [, siteId, endpoint] = match;
-
-    if (endpoint === "overview") {
-      if (state.failOverview.has(siteId)) {
-        return new Response('{"message":"leaked-secret-value"}', { status: 500 });
-      }
-      const end = Number(url.searchParams.get("past_minutes_end") ?? "0");
-      const baseUsers = siteId === "101" ? 300 : 120;
-      const data =
-        end > 1
-          ? {
-              users: baseUsers - 50,
-              pageviews: baseUsers * 3,
-              sessions: baseUsers,
-              bounce_rate: 25,
-              session_duration: 150,
-            }
-          : {
-              users: baseUsers,
-              pageviews: baseUsers * 4,
-              sessions: baseUsers + 100,
-              bounce_rate: 30,
-              session_duration: 200,
-            };
-      return new Response(JSON.stringify({ data }), { status: 200 });
-    }
-
-    if (endpoint === "live-user-count") {
-      if (state.failActive.has(siteId)) {
-        return new Response('{"error":"failed"}', { status: 500 });
-      }
-      const raw = state.liveCounts[siteId];
-      if (raw === undefined) return new Response("{}", { status: 200 });
-      return new Response(JSON.stringify({ count: raw }), { status: 200 });
-    }
-
-    if (endpoint === "overview/time-series") {
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:00:00`;
-      return new Response(
-        JSON.stringify({ data: [{ time: stamp, users: 6, pageviews: 20, sessions: 9 }] }),
-        { status: 200 },
-      );
-    }
-
-    if (endpoint === "metric") {
-      const param = url.searchParams.get("parameter");
-      if (param === "pathname") {
+      if (url.pathname === "/api/organizations") {
+        if (state.orgErrorStatus !== null) {
+          return new Response(state.orgErrorBody, { status: state.orgErrorStatus });
+        }
         return new Response(
-          JSON.stringify({
-            data: { data: [{ value: "/welcome", count: 8, pageviews: 42 }], totalCount: 1 },
-          }),
+          JSON.stringify([
+            { id: "org-a", sites: [{ id: "101", name: "Blog", domain: "blog.example.com" }] },
+            {
+              id: "org-b",
+              sites: [
+                { id: "202", name: "Docs", domain: "docs.example.com" },
+                { id: "101", name: "Blog", domain: "blog.example.com" },
+              ],
+            },
+          ]),
           { status: 200 },
         );
       }
-      if (param === "referrer") {
-        return new Response(
-          JSON.stringify({
-            data: { data: [{ value: "search.example", count: 12, pageviews: 80 }], totalCount: 1 },
-          }),
-          { status: 200 },
-        );
-      }
-      if (param === "country") {
-        return new Response(
-          JSON.stringify({
-            data: { data: [{ value: "US", count: 15, pageviews: 90 }], totalCount: 1 },
-          }),
-          { status: 200 },
-        );
-      }
-    }
 
-    throw new Error(`unhandled URL: ${url.toString()}`);
-  });
+      const match = url.pathname.match(/^\/api\/sites\/([^/]+)\/(.+)$/);
+      assert.ok(match, `unexpected URL: ${url.toString()}`);
+      const [, siteId, endpoint] = match;
+
+      if (endpoint === "overview") {
+        if (state.failOverview.has(siteId)) {
+          return new Response('{"message":"leaked-secret-value"}', { status: 500 });
+        }
+        const end = Number(url.searchParams.get("past_minutes_end") ?? "0");
+        const baseUsers = siteId === "101" ? 300 : 120;
+        const data =
+          end > 1
+            ? {
+                users: baseUsers - 50,
+                pageviews: baseUsers * 3,
+                sessions: baseUsers,
+                bounce_rate: 25,
+                session_duration: 150,
+              }
+            : {
+                users: baseUsers,
+                pageviews: baseUsers * 4,
+                sessions: baseUsers + 100,
+                bounce_rate: 30,
+                session_duration: 200,
+              };
+        return new Response(JSON.stringify({ data }), { status: 200 });
+      }
+
+      if (endpoint === "live-user-count") {
+        if (state.failActive.has(siteId)) {
+          return new Response('{"error":"failed"}', { status: 500 });
+        }
+        const raw = state.liveCounts[siteId];
+        if (raw === undefined) return new Response("{}", { status: 200 });
+        return new Response(JSON.stringify({ count: raw }), { status: 200 });
+      }
+
+      if (endpoint === "overview/time-series") {
+        const now = new Date();
+        const stamp = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")} ${String(now.getUTCHours()).padStart(2, "0")}:00:00`;
+        return new Response(
+          JSON.stringify({ data: [{ time: stamp, users: 6, pageviews: 20, sessions: 9 }] }),
+          { status: 200 },
+        );
+      }
+
+      if (endpoint === "metric") {
+        const param = url.searchParams.get("parameter");
+        if (param === "pathname") {
+          return new Response(
+            JSON.stringify({
+              data: { data: [{ value: "/welcome", count: 8, pageviews: 42 }], totalCount: 1 },
+            }),
+            { status: 200 },
+          );
+        }
+        if (param === "referrer") {
+          return new Response(
+            JSON.stringify({
+              data: {
+                data: [{ value: "search.example", count: 12, pageviews: 80 }],
+                totalCount: 1,
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (param === "country") {
+          return new Response(
+            JSON.stringify({
+              data: { data: [{ value: "US", count: 15, pageviews: 90 }], totalCount: 1 },
+            }),
+            { status: 200 },
+          );
+        }
+      }
+
+      throw new Error(`unhandled URL: ${url.toString()}`);
+    },
+  );
 
   vi.stubGlobal("fetch", fetchMock);
   return { state, fetchMock };
@@ -253,7 +366,11 @@ beforeEach(() => {
   activeIntervals.length = 0;
 });
 
-afterEach(() => {
+afterEach(async () => {
+  if (lastDashboard) {
+    await lastDashboard.event("lifecycle", { type: "stop" });
+    lastDashboard = null;
+  }
   for (const id of activeIntervals) clearInterval(id);
   activeIntervals.length = 0;
   vi.unstubAllGlobals();
@@ -437,7 +554,7 @@ test("supports website visibility toggles and drag-to-reorder persistence", asyn
 
   // Open Settings, check grip Iconify icon, and hide Blog.
   const shortcuts = view.panel.props.shortcuts as Record<string, () => void>;
-  shortcuts["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   await Promise.resolve();
   view = render(env);
   assert.ok(
@@ -473,7 +590,7 @@ test("supports website visibility toggles and drag-to-reorder persistence", asyn
   const order = findNode(view.panel, (n) => n.key === "order");
   assert.equal(order?.props.value, "custom");
   (order.props.onChange as (value: string) => void)("visitors");
-  (view.panel.props.shortcuts as Record<string, () => void>)["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   const mode = findNode(render(env).panel, (n) => n.key === "order-mode");
   assert.equal(mode?.props.value, 0);
   (mode.props.onChange as (index: number) => void)(1);
@@ -519,6 +636,7 @@ test("renders Notch compact, minimal, and expanded views", async () => {
   await scheduled(env);
 
   let view = render(env);
+  assert.ok(view.notch);
   assert.equal(view.notch.compact.leading.type, "Icon");
   assert.equal(collectText(view.notch.compact.trailing), "12");
   assert.equal(view.notch.minimal.type, "Icon");
@@ -526,7 +644,7 @@ test("renders Notch compact, minimal, and expanded views", async () => {
 
   host.setNotchMode("expanded");
   view = render(env);
-  assert.ok(view.notch.expanded, "expected expanded notch tree");
+  assert.ok(view.notch?.expanded, "expected expanded notch tree");
   const expandedText = collectText(view.notch.expanded);
   assert.match(expandedText, /2 websites/);
   assert.match(expandedText, /12 online/);
@@ -582,8 +700,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
 
   // Enable notifications in Settings.
   let view = render(env);
-  const shortcuts = view.panel.props.shortcuts as Record<string, () => void>;
-  shortcuts["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   view = render(env);
   const notifySwitch = findNode(
     view.panel,
@@ -645,7 +762,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   assert.equal(host.notices[1].title, "Rybbit · 105 online");
 
   // Validate threshold draft rejection keeps existing threshold and latch intact.
-  shortcuts["CmdOrCtrl+,"]();
+  openSettingsView(render(env).panel);
   await Promise.resolve();
   view = render(env);
   const thresholdInput = findNode(
@@ -657,7 +774,8 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   await Promise.resolve();
   view = render(env);
   assert.match(collectText(view.panel), /Enter a non-negative whole number\./);
-  assert.equal(findAllNodes(view.panel, (n) => n.type === "SwitchBase").length, 4);
+  // Notch section is gated by canNotchActivity (false here): 1 notify + 2 site switches = 3.
+  assert.equal(findAllNodes(view.panel, (n) => n.type === "SwitchBase").length, 3);
 
   // Lower threshold to 50 and hide Docs: a hidden site's live error must not block visible alerts.
   (thresholdInput.props.onSubmit as (v: string) => void)("50");
@@ -676,7 +794,7 @@ test("latches live visitor notifications, ignores invalid batches, rearms on dro
   await scheduled(env);
   assert.equal(host.notices.length, 3);
   assert.equal(host.notices[2].title, "Rybbit · 60 online");
-  assert.match(String(host.notices[2].options?.body), /Above 50 across 1 visible websites\./);
+  assert.match(String(host.notices[2].options?.body), /Above 50 across 1 visible website\./);
 });
 
 test("keeps the tray on 24 hourly points when starting in the 7D range", async () => {
@@ -705,17 +823,16 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
   assert.ok(chart);
   const series = chart.props.series as { points: unknown[] }[];
   assert.equal(series[0].points.length, 24);
-  assert.ok(view.notch.activity);
+  assert.ok(view.notch?.activity);
   assert.equal(host.notices.length, 0);
   assert.equal(activeIntervals.length, 0);
 });
 
 test("opens dashboard inputs from the connection prompt", async () => {
   setupHost();
-  const open = vi.fn(async () => {});
+  const open = vi.fn<(opts?: { section?: string }) => Promise<void>>(async () => {});
   Object.assign($metrix, { caniuse: async () => true, settings: { open } });
-  vi.resetModules();
-  const { event, render } = await import("../src/index.ts");
+  const { event, render } = await loadDashboard();
   await event("lifecycle", { type: "start" });
   const panel = render({ inputs: {} }).panel;
   const button = findNode(panel, (n) => n.props.label === "Open Settings");
@@ -727,12 +844,12 @@ test("opens dashboard inputs from the connection prompt", async () => {
 test("persists segment choices and links validation to the threshold field", async () => {
   const host = setupHost({ secret: "fixture-key" });
   Object.assign($metrix, { caniuse: async () => true });
-  vi.resetModules();
-  const { event, render } = await import("../src/index.ts");
+  const { event, render } = await loadDashboard();
   await event("lifecycle", { type: "start" });
   const env = { inputs: { baseURL: "https://analytics.example" } };
-  const shortcuts = render(env).panel.props.shortcuts as Record<string, () => void>;
-  shortcuts["CmdOrCtrl+,"]();
+  const initialPanel = render(env).panel;
+  const shortcuts = initialPanel.props.shortcuts as Record<string, () => void>;
+  openSettingsView(initialPanel);
   const control = (key: string) => {
     const node = findNode(render(env).panel, (n) => n.key === key);
     assert.ok(node, key);
@@ -774,4 +891,361 @@ test("keeps extreme counts and changes readable in compact views", () => {
   assert.equal(percent(0.00001), "<0.1%");
   assert.equal(count(Infinity), "—");
   assert.equal(percent(NaN), "—");
+});
+
+test("passes UI contracts, isolates fixed dark Notch colors, centers dismiss-spike, and opens dashboard Settings when all sites are hidden", async () => {
+  const host = setupHost({ secret: "rybbit-contract-key", notchMode: "expanded" });
+  const darkQuery = Object.assign(new EventTarget(), { matches: false });
+  const motionQuery = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", (q: string) =>
+    q.includes("reduced-motion") ? motionQuery : darkQuery,
+  );
+  const openHost = vi.fn<(opts?: { section?: string }) => Promise<void>>(async () => {});
+  Object.assign($metrix, { caniuse: async () => true, settings: { open: openHost } });
+  createRybbitFetch({ liveCounts: { "101": 6000, "202": 6000 } });
+
+  const { event, render, scheduled } = await loadDashboard();
+  const stateMod = await import("../src/state.ts");
+  await event("lifecycle", { type: "start" });
+  stateMod.patchCfg({ notifyThreshold: 10, notchSpikeAlert: true });
+
+  const env = { openMode: "window" as const, inputs: { baseURL: "https://analytics.example" } };
+  await scheduled(env);
+
+  const light1 = render(env);
+  assertCleanUiContract(light1);
+  assert.equal(light1.tray.title, "12k");
+  const trayText = findNode(light1.tray.content, (n) => n.type === "Text");
+  assert.equal(trayText?.props.text, "12k");
+  assert.equal(trayText?.props.fontFeatures, "tnum");
+
+  // Dismiss spike button in Notch banner has center: true and uses fixed dark high-contrast colors.
+  assert.ok(light1.notch?.expanded);
+  const dismissBtn = findNode(light1.notch.expanded, (n) => n.key === "dismiss-spike");
+  assert.equal(dismissBtn?.props.center, true);
+
+  const inspectNotchColors = (node: TreeNode): void => {
+    for (const key of ["textColor", "focusRingColor"]) {
+      const val = node.props[key];
+      if (typeof val === "string") {
+        assert.equal(
+          ["#1b1b21", "#62626d", "#107255", "#bb3430", "#059669", "text"].includes(val),
+          false,
+          `Notch ${key} leaked light color: ${val}`,
+        );
+      }
+    }
+    if (typeof node.props.background === "string") {
+      assert.equal(
+        ["#1b1b2112", "#1b1b2122", "#fafafa", "#ffffff"].includes(node.props.background),
+        false,
+        `Notch background leaked light color: ${node.props.background}`,
+      );
+    }
+    for (const ch of node.children) {
+      if (typeof ch !== "string") inspectNotchColors(ch);
+    }
+  };
+  inspectNotchColors(light1.notch.expanded);
+  if (light1.notch.compact.trailing) inspectNotchColors(light1.notch.compact.trailing);
+
+  // Round-trip light -> dark -> light preserves theme consistency.
+  darkQuery.matches = true;
+  darkQuery.dispatchEvent(new Event("change"));
+  const darkView = render(env);
+  assertCleanUiContract(darkView);
+  assert.equal(darkView.panel.props.theme, "vantablack");
+
+  darkQuery.matches = false;
+  darkQuery.dispatchEvent(new Event("change"));
+  const light2 = render(env);
+  assertCleanUiContract(light2);
+  assert.equal(light2.panel.props.background, light1.panel.props.background);
+
+  // Settings Notch auto-expand switch depends on notchSpikeAlert.
+  openSettingsView(light2.panel);
+  assert.ok(findNode(render(env).panel, (n) => n.key === "notch-spike-expand"));
+  const spikeToggle = findNode(render(env).panel, (n) => n.key === "notch-spike-alert");
+  assert.ok(spikeToggle && typeof spikeToggle.props.onChange === "function");
+  (spikeToggle.props.onChange as (v: boolean) => void)(false);
+  assert.equal(
+    findNode(render(env).panel, (n) => n.key === "notch-spike-expand"),
+    null,
+  );
+
+  // When every website is hidden, Problem() opens dashboard Settings instead of host inputs.
+  stateMod.patchCfg({ hidden: ["101", "202"] });
+  stateMod.back();
+  const hiddenPanel = render(env).panel;
+  assert.match(collectText(hiddenPanel), /Every website is hidden/);
+  const settingsAction = findNode(hiddenPanel, (n) => n.key === "open-settings");
+  assert.ok(settingsAction && typeof settingsAction.props.onClick === "function");
+  (settingsAction.props.onClick as () => void)();
+  assert.equal(openHost.mock.calls.length, 0);
+  assert.match(collectText(render(env).panel), /Settings/);
+  assert.equal(host.openURL.mock.calls.length, 0);
+});
+
+test("hides Notch surface, settings, and spike expansion on Linux", async () => {
+  const setState = vi.fn<() => Promise<void>>(async () => {});
+  setupHost({ secret: "linux-key", platform: "linux", notchMode: "expanded" });
+  Object.assign($metrix, { caniuse: async () => true, notch: { setState } });
+  createRybbitFetch({ liveCounts: { "101": 150, "202": 50 } });
+
+  const { event, render, scheduled } = await loadDashboard();
+  const stateMod = await import("../src/state.ts");
+  await event("lifecycle", { type: "start" });
+  stateMod.patchCfg({ notifyThreshold: 10, notchSpikeAlert: true, notchSpikeExpand: true });
+
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  await scheduled(env);
+  const view = render(env);
+
+  assert.equal("notch" in view, false);
+  assert.equal(stateMod.activeSpike.value, null);
+  assert.equal(setState.mock.calls.length, 0);
+
+  openSettingsView(view.panel);
+  const settingsPanel = render(env).panel;
+  assert.equal(
+    findNode(settingsPanel, (n) => n.key === "notch-spike-alert"),
+    null,
+  );
+  assert.equal(
+    findNode(settingsPanel, (n) => n.key === "notch-spike-expand"),
+    null,
+  );
+});
+
+test("adapts Windows wide small and square medium widgets, sets zero yDomain, and renders dash for blank site ranks", async () => {
+  setupHost({ secret: "win-key", platform: "windows" });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/organizations") {
+        return Response.json([
+          {
+            id: "org",
+            sites: [
+              { id: "1", name: "", domain: "" },
+              { id: "2", name: "Docs", domain: "docs.example" },
+            ],
+          },
+        ]);
+      }
+      if (url.pathname.endsWith("/overview")) {
+        return Response.json({
+          data: { users: 0, pageviews: 0, sessions: 0, bounce_rate: 0, session_duration: 0 },
+        });
+      }
+      if (url.pathname.endsWith("/live-user-count")) return Response.json({ count: 0 });
+      return Response.json({ data: [] });
+    }),
+  );
+
+  const { event, render, scheduled } = await loadDashboard();
+  await event("lifecycle", { type: "start" });
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  await scheduled(env);
+  const view = render(env);
+
+  assert.equal(
+    typeof view.widget.small.children[1] === "object" && view.widget.small.children[1].type,
+    "Row",
+  );
+  assert.equal(
+    typeof view.widget.medium.children[1] === "object" && view.widget.medium.children[1].type,
+    "Column",
+  );
+  const panelChart = findNode(view.panel, (n) => n.type === "Chart");
+  assert.deepEqual(panelChart?.props.yDomain, [0, 1.08]);
+  const widgetChart = findNode(view.widget.small, (n) => n.type === "Chart");
+  assert.deepEqual(widgetChart?.props.yDomain, [0, 1.08]);
+});
+
+test("bucketizes non-UTC time zones accurately and avoids DST fall-back hour collisions", () => {
+  const tokyoNow = new Date("2026-06-16T02:30:00Z");
+  const [, , dayBuckets] = spanWindow(SPANS[1], tokyoNow, "Asia/Tokyo");
+  const dayCounts = bucketize(
+    [{ x: "2026-06-15T16:00:00Z", y: 31 }],
+    dayBuckets,
+    false,
+    "Asia/Tokyo",
+  );
+  assert.equal(dayCounts.at(-1), 31);
+
+  const dstNow = new Date("2026-11-01T07:20:00Z");
+  const [, , dstBuckets] = spanWindow(SPANS[0], dstNow, "America/New_York");
+  const dstCounts = bucketize(
+    [
+      { x: "2026-11-01T01:00:00-04:00", y: 8 },
+      { x: "2026-11-01T01:00:00-05:00", y: 19 },
+    ],
+    dstBuckets,
+    true,
+    "America/New_York",
+  );
+  assert.equal(dstCounts[dstCounts.length - 3], 8);
+  assert.equal(dstCounts[dstCounts.length - 2], 19);
+});
+
+test("rejects illegal URLs, handles stale races, lifecycle stop, reduced motion, localStorage failures, and sparkline 24h backfill", async () => {
+  const host = setupHost({ secret: "rybbit-secret-token" });
+  const darkQuery = Object.assign(new EventTarget(), { matches: false });
+  const motionQuery = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", (q: string) =>
+    q.includes("reduced-motion") ? motionQuery : darkQuery,
+  );
+  Object.assign($metrix, { caniuse: async () => true });
+
+  const { event, render, scheduled } = await loadDashboard();
+  const stateMod = await import("../src/state.ts");
+  await event("lifecycle", { type: "start" });
+
+  // Illegal URLs never issue fetch or openURL.
+  const fetchSpy = vi.fn<typeof fetch>();
+  vi.stubGlobal("fetch", fetchSpy);
+  for (const badURL of [
+    "javascript:alert(1)",
+    "file:///etc/passwd",
+    "https://u:p@rybbit.example",
+  ]) {
+    const badEnv = { inputs: { baseURL: badURL } };
+    await scheduled(badEnv);
+    assert.equal(fetchSpy.mock.calls.length, 0);
+    assert.equal(stateMod.dashboardURL("101"), "");
+    assert.match(collectText(render(badEnv).panel), /Invalid API endpoint URL\./);
+  }
+  stateMod.openExternalURL("javascript:alert(1)");
+  assert.equal(host.openURL.mock.calls.length, 0);
+
+  // Stale request race + detail retry + readable country tooltip + 5-min throttle on partial failure.
+  let resolveFirst!: (res: Response) => void;
+  let orgCalls = 0;
+  let hourlyCalls = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/organizations") {
+        orgCalls++;
+        if (orgCalls === 1) {
+          return new Promise<Response>((r) => {
+            resolveFirst = r;
+          });
+        }
+        return Response.json([
+          {
+            id: "org-1",
+            sites: [
+              { id: "ok", name: "Fresh", domain: "fresh.example" },
+              { id: "bad", name: "Broken", domain: "broken.example" },
+            ],
+          },
+        ]);
+      }
+      if (url.pathname.includes("/bad/")) return new Response("err", { status: 500 });
+      if (url.pathname.endsWith("/overview")) {
+        return Response.json({
+          data: { users: 50, pageviews: 150, sessions: 60, bounce_rate: 20, session_duration: 90 },
+        });
+      }
+      if (url.pathname.endsWith("/live-user-count")) return Response.json({ count: 3 });
+      if (url.pathname.endsWith("/overview/time-series")) {
+        if (url.searchParams.get("bucket") === "hour") hourlyCalls++;
+        return Response.json({ data: [] });
+      }
+      if (url.pathname.endsWith("/metric")) {
+        if (url.searchParams.get("parameter") === "country") {
+          return Response.json({ data: { data: [{ value: "IS", count: 5, pageviews: 5 }] } });
+        }
+        return new Response("detail fail", { status: 500 });
+      }
+      return Response.json({});
+    }),
+  );
+
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  render(env);
+  const firstRun = stateMod.refresh();
+  const secondRun = stateMod.refresh();
+  await secondRun;
+  resolveFirst(
+    Response.json([{ id: "stale", sites: [{ id: "old", name: "Stale", domain: "old.example" }] }]),
+  );
+  await firstRun;
+  assert.match(collectText(render(env).panel), /Fresh/);
+  assert.doesNotMatch(collectText(render(env).panel), /Stale/);
+  assert.ok(stateMod.loadedAt.value > 0);
+
+  // Open detail: Breakdown has no pseudo-hover, country uses Intl.DisplayNames, error has retry button.
+  stateMod.openSite("ok");
+  await vi.waitFor(() => assert.match(collectText(render(env).panel), /Iceland/));
+  const detailPanel = render(env).panel;
+  assert.ok(findNode(detailPanel, (n) => n.key === "retry-detail"));
+  const countryBox = findNode(
+    detailPanel,
+    (n) => n.type === "Box" && collectText(n).includes("Iceland"),
+  );
+  assert.equal(countryBox?.props.hover, undefined);
+  const countryText = findNode(
+    countryBox,
+    (n) => n.type === "Text" && collectText(n) === "Iceland",
+  );
+  assert.equal(countryText?.props.tooltip, "Iceland (IS)");
+
+  // Reduced motion turns off chart appearDuration on the detail bar chart.
+  motionQuery.matches = true;
+  motionQuery.dispatchEvent(new Event("change"));
+  await Promise.resolve();
+  const detailChart = findNode(
+    render(env).panel,
+    (n) => n.type === "Chart" && n.props.type === "bar",
+  );
+  assert.ok(detailChart);
+  assert.equal(detailChart.props.appear, false);
+  assert.equal((detailChart.props.theme as { appearDuration?: number })?.appearDuration, 0);
+  stateMod.back();
+
+  // Switching back to Sparkline in 7D range triggers immediate 24h backfill.
+  stateMod.patchCfg({ range: 1, trayStyle: "classic" });
+  const env7d = { inputs: { baseURL: "https://analytics-7d.example" } };
+  await scheduled(env7d);
+  hourlyCalls = 0;
+  stateMod.patchCfg({ trayStyle: "sparkline" });
+  await vi.waitFor(() => assert.ok(hourlyCalls > 0));
+
+  // localStorage errors are absorbed safely.
+  vi.stubGlobal("localStorage", {
+    getItem: () => {
+      throw new Error("denied");
+    },
+    setItem: () => {
+      throw new Error("quota");
+    },
+    removeItem: () => {},
+  });
+  assert.doesNotThrow(() => stateMod.patchCfg({ notifyThreshold: 77 }));
+
+  // lifecycle: stop aborts active fetch and detaches matchMedia listeners.
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_input: string | URL, init?: RequestInit) => {
+      if (init?.signal) signals.push(init.signal);
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+      });
+    }),
+  );
+  const pendingActive = stateMod.refreshActive();
+  await event("lifecycle", { type: "stop" });
+  await pendingActive;
+  assert.ok(signals.length > 0 && signals.every((sig) => sig.aborted));
+
+  const callsBefore = host.invalidate.mock.calls.length;
+  darkQuery.matches = true;
+  darkQuery.dispatchEvent(new Event("change"));
+  assert.equal(host.invalidate.mock.calls.length, callsBefore);
 });
